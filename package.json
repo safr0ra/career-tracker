@@ -1,6 +1,6 @@
 {
   "name": "career-tracker",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Local-first job and internship application tracker for students and job seekers.",
   "author": "Arina Safronova",
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "npx --yes serve .",
     "serve": "npx --yes serve .",
-    "test": "node tests/unit/domain.test.js && node tests/unit/companies-contacts.test.js && node tests/unit/calendar-events.test.js",
+    "test": "node tests/unit/domain.test.js && node tests/unit/companies-contacts.test.js && node tests/unit/calendar-events.test.js && node tests/unit/analytics.test.js",
     "test:e2e": "playwright test",
     "test:all": "npm test && npm run test:e2e"
   },

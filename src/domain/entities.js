@@ -1,13 +1,56 @@
 import { createId } from "../lib/id.js";
+import {
+  applyStatusTransition,
+  emptyMilestones,
+  normalizeMilestones,
+  normalizeStatusHistory,
+} from "./milestones.js";
 
 /**
  * Normalize and create an Application entity.
  * Compatible with DATA_MODEL.md plus Phase 3 fields: country, followUpAt,
- * contactNameSnapshot, contactEmail.
+ * contactNameSnapshot, contactEmail. Phase 7 adds milestones + statusHistory.
  */
 export function createApplication(input = {}, { existing } = {}) {
   const now = new Date().toISOString();
   const base = existing || {};
+  const nextStatus = input.status ?? base.status ?? "wishlist";
+  const prevStatus = base.status;
+
+  let milestones = normalizeMilestones(input.milestones ?? base.milestones ?? emptyMilestones());
+  let statusHistory = normalizeStatusHistory(input.statusHistory ?? base.statusHistory);
+
+  if (existing && prevStatus && nextStatus !== prevStatus) {
+    const transition = applyStatusTransition(
+      { ...base, milestones, statusHistory, appliedAt: input.appliedAt ?? base.appliedAt },
+      nextStatus,
+      { at: now },
+    );
+    milestones = transition.milestones;
+    statusHistory = transition.statusHistory;
+  } else if (!existing) {
+    const transition = applyStatusTransition(
+      {
+        status: "wishlist",
+        appliedAt: normalizeDate(input.appliedAt),
+        milestones,
+        statusHistory,
+      },
+      nextStatus,
+      { at: now },
+    );
+    milestones = transition.milestones;
+    statusHistory = transition.statusHistory.length
+      ? transition.statusHistory
+      : [{ status: nextStatus, at: now.slice(0, 10) }];
+    if (normalizeDate(input.appliedAt) && nextStatus !== "wishlist" && !milestones.submittedAt) {
+      milestones.submittedAt = normalizeDate(input.appliedAt);
+    }
+  }
+
+  if (input.milestones) {
+    milestones = normalizeMilestones({ ...milestones, ...input.milestones });
+  }
 
   return {
     id: base.id || input.id || createId(),
@@ -16,7 +59,7 @@ export function createApplication(input = {}, { existing } = {}) {
     companyNameSnapshot: String(
       input.companyNameSnapshot ?? input.companyName ?? base.companyNameSnapshot ?? "",
     ).trim(),
-    status: input.status ?? base.status ?? "wishlist",
+    status: nextStatus,
     type: input.type ?? base.type ?? "job",
     priority: input.priority ?? base.priority ?? "medium",
     country: String(input.country ?? base.country ?? "").trim(),
@@ -40,6 +83,8 @@ export function createApplication(input = {}, { existing } = {}) {
     contactEmail: String(input.contactEmail ?? base.contactEmail ?? "").trim(),
     tags: normalizeTags(input.tags ?? base.tags),
     notes: String(input.notes ?? base.notes ?? ""),
+    milestones,
+    statusHistory,
     isDemo: Boolean(input.isDemo ?? base.isDemo ?? false),
     createdAt: base.createdAt || now,
     updatedAt: now,

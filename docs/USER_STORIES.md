@@ -157,9 +157,12 @@
 
 **Acceptance criteria**
 
-- Status distribution and applications-over-time charts render via Chart.js when data exists.
-- Empty analytics state shown when there are zero applications.
-- A text or table summary accompanies charts for accessibility.
+- KPIs (totals, submitted, response/interview/offer/rejection rates, pending, average response time, follow-ups) use real LocalStorage data; Wishlist is excluded from submitted.
+- Status distribution, activity over time, conversion funnel, and breakdown charts render via Chart.js when data exists; each chart has a data-table alternative.
+- Filters (date range, country, company, industry, work mode, type) update KPIs and charts; Reset restores defaults.
+- Empty analytics state shown when there are zero applications; no invented statistics unless demo mode is explicitly enabled later.
+- Dashboard summary cards share the same calculation helpers and refresh after CRUD.
+- Print report uses the current filter range and omits contact emails/phones.
 
 ---
 

@@ -215,7 +215,7 @@ await test("bootstrapStorage reaches schema v3", async () => {
   });
   const { meta } = await bootstrapStorage(adapter);
   assert.equal(meta.schemaVersion, CURRENT_SCHEMA_VERSION);
-  assert.equal(CURRENT_SCHEMA_VERSION, 3);
+  assert.ok(CURRENT_SCHEMA_VERSION >= 3);
   const events = await adapter.get("events");
   assert.ok(events.some((e) => e.type === "follow_up"));
 });

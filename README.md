@@ -55,9 +55,9 @@ Wishlist → Applied → In Review → Interview → Offer · Rejected · Withdr
 
 ## Project status
 
-**Phase 6 — Calendar, events & follow-ups** (current)
+**Phase 7 — Analytics and statistics** (current)
 
-Applications, Kanban, Companies, and Contacts remain fully functional. Calendar now supports month, week, and agenda views with event CRUD, type filters, follow-up sync from applications/contacts, overdue/completion handling, dashboard widgets, and manual `.ics` export. Analytics charts and import/export polish remain for later phases. See the [roadmap](docs/ROADMAP.md).
+Applications, Kanban, Companies, Contacts, and Calendar remain fully functional. Analytics now provides KPIs and Chart.js visualizations from real LocalStorage data, with filters, milestone-aware conversion rates, print-friendly reports, and shared calculations synced to the Dashboard. Import/export and demo-data polish remain for later phases. See the [roadmap](docs/ROADMAP.md).
 
 ## Getting started
 

@@ -104,7 +104,10 @@ career-tracker/
 │   │   ├── statuses.js
 │   │   ├── enums.js             # company sizes, communication methods
 │   │   ├── validators.js
-│   │   └── selectors.js         # derived analytics, filters
+│   │   ├── selectors.js         # list filters / sorts
+│   │   ├── milestones.js        # status history + milestone stamps
+│   │   ├── analytics.js         # shared KPI + chart series
+│   │   └── eventSelectors.js
 │   ├── data/
 │   │   ├── repositories/
 │   │   │   ├── applicationsRepo.js
@@ -114,18 +117,20 @@ career-tracker/
 │   │   ├── storage/
 │   │   │   ├── adapter.js       # interface
 │   │   │   ├── localStorageAdapter.js
-│   │   │   └── migrate.js       # schemaVersion upgrades
+│   │   │   └── migrate.js       # schemaVersion upgrades (v4 analytics)
 │   │   ├── importExport.js
 │   │   └── demoData.js          # fictional seed only
 │   ├── lib/
 │   │   ├── dom.js               # safe helpers
 │   │   ├── dates.js
 │   │   ├── csv.js
-│   │   └── id.js                # uuid/nanoid-style
+│   │   ├── id.js
+│   │   └── chartLoader.js       # lazy Chart.js ESM CDN pin
 │   └── vendor/                  # optional vendored Chart.js / Lucide
-│       └── README.md            # prefer CDN or npm pin; document choice
+│       └── README.md
 └── tests/
     ├── e2e/                     # Playwright specs
+    ├── unit/
     └── fixtures/
         └── sample-export.json   # fictional data only
 ```
@@ -144,7 +149,7 @@ Names may be adjusted during implementation; boundaries should remain.
 | **Components** | Presentational + lightly interactive building blocks |
 | **Repositories** | CRUD + queries; enforce referential integrity at write time |
 | **Validators** | Field and import schema validation; return structured errors |
-| **Selectors** | Pure functions for filters, sorts, analytics aggregates |
+| **Selectors / analytics** | Pure filters/sorts; shared KPI + chart builders in `domain/analytics.js` |
 | **StorageAdapter** | `get/set/remove/clear` + quota error mapping |
 | **Import/Export** | Serialize/deserialize; version check; merge or replace strategies |
 | **Demo data** | Idempotent load of fictional records; clear demo-tagged records |

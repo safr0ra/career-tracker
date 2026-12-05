@@ -123,23 +123,39 @@ Difficulty notes below describe technical scope—not calendar estimates.
 
 ---
 
-## Phase 7 — Analytics, import/export, polish
+## Phase 7 — Analytics and statistics ✅
 
 | ID | Milestone | Stories |
 |----|-----------|---------|
-| M7.1 | Analytics with Chart.js + text alternative | US-11 |
-| M7.2 | JSON export/import (replace & merge) | US-13 |
-| M7.3 | CSV export | US-14 |
-| M7.4 | Demo data load/clear | US-15 |
-| M7.5 | Reset data + quota messaging | US-16 |
-| M7.6 | Visual polish, a11y pass, performance smoke | NFR |
-| M7.7 | GitHub Pages deploy docs + Actions for Playwright | |
+| M7.1 | Shared metric engine + milestone/status-history model (schema v4) | US-11 |
+| M7.2 | Analytics KPIs from real LocalStorage data (no invented stats) | US-11 |
+| M7.3 | Chart.js charts + data-table alternatives + print report | US-11 |
+| M7.4 | Date/attribute filters with reset and live refresh | US-11 |
+| M7.5 | Dashboard sync via shared calculation helpers | US-11 |
+| M7.6 | Unit + Playwright analytics coverage | |
+
+**Exit criteria:** Analytics reflect stored applications only; wishlist excluded from submitted rates; missing history never fabricated; Dashboard and Analytics stay consistent.
+
+Remaining import/export, demo data, and Pages polish move to Phase 8.
+
+---
+
+## Phase 8 — Import/export, demo data & polish
+
+| ID | Milestone | Stories |
+|----|-----------|---------|
+| M8.1 | JSON export/import (replace & merge) | US-13 |
+| M8.2 | CSV export | US-14 |
+| M8.3 | Demo data load/clear | US-15 |
+| M8.4 | Reset data + quota messaging | US-16 |
+| M8.5 | Visual polish, a11y pass, performance smoke | NFR |
+| M8.6 | GitHub Pages deploy docs + Actions for Playwright | |
 
 **Exit criteria:** MVP feature-complete per Requirements success criteria; privacy docs still accurate.
 
 ---
 
-## Phase 8 — Hardening & portfolio presentation (optional)
+## Phase 9 — Hardening & portfolio presentation (optional)
 
 - Expanded Playwright across Firefox/WebKit
 - ADR folder for bundler/DnD decisions
@@ -149,7 +165,7 @@ Difficulty notes below describe technical scope—not calendar estimates.
 
 ---
 
-## Phase 9 — Future backend readiness (post-MVP)
+## Phase 10 — Future backend readiness (post-MVP)
 
 Not required for portfolio MVP. Technical direction:
 
@@ -169,10 +185,12 @@ Phase 1 Docs
     → Phase 2 Shell + Storage
         → Phase 3 Applications + Dashboard
             → Phase 4 Interactive Kanban
-                → Phase 5 Companies + Contacts + Calendar
-                    → Phase 6 Analytics + Import/Export + Demo + Deploy
-                        → Phase 7 Hardening
-                            → Phase 8 Backend (optional)
+                → Phase 5 Companies + Contacts
+                    → Phase 6 Calendar + Events + Follow-ups
+                        → Phase 7 Analytics + Statistics
+                            → Phase 8 Import/Export + Demo + Deploy polish
+                                → Phase 9 Hardening (optional)
+                                    → Phase 10 Backend (optional)
 ```
 
 ---
