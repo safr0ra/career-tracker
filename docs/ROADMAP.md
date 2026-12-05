@@ -17,7 +17,7 @@ Difficulty notes below describe technical scope—not calendar estimates.
 
 ---
 
-## Phase 1 — Product planning & documentation ✅ (current)
+## Phase 1 — Product planning & documentation ✅
 
 **Deliverables**
 
@@ -35,7 +35,7 @@ Difficulty notes below describe technical scope—not calendar estimates.
 
 ---
 
-## Phase 2 — Application shell & foundation
+## Phase 2 — Application shell & foundation ✅ (current)
 
 **Scope:** Static app skeleton with routing, design tokens, storage adapter, and empty module views.
 
@@ -44,13 +44,13 @@ Difficulty notes below describe technical scope—not calendar estimates.
 | ID | Milestone | Notes |
 |----|-----------|-------|
 | M2.1 | `index.html` + CSS tokens (light/dark) + shell layout | Sidebar, outlet, responsive drawer |
-| M2.2 | Hash router + eight empty views | Titles, empty states, Lucide nav icons |
+| M2.2 | Hash router + eight empty views | Titles, empty states, Lucide-style icons |
 | M2.3 | `LocalStorageAdapter` + `Meta` + schema bootstrap | Migration stub for v1 |
-| M2.4 | Shared components: Button, Modal, Toast, EmptyState, TextField | Accessibility baseline |
+| M2.4 | Shared components: Button, Modal, Toast, EmptyState, fields | Accessibility baseline |
 | M2.5 | Domain validators + ID helper + event bus | No feature CRUD yet beyond Meta/theme |
-| M2.6 | Theme persistence (US-12 partial) | Settings stub wired |
+| M2.6 | Theme persistence (US-12 partial) | Settings appearance wired |
 
-**Risks:** Choosing CDN vs bundler early—document ADR.
+**Decision:** Native ES modules with relative paths (no bundler). Lucide icons inlined via `src/lib/icons.js` for offline-friendly Pages deploys; Google Fonts loaded for Source Sans 3 / Source Serif 4.
 
 **Exit criteria:** Navigable themed shell on GitHub Pages preview; storage round-trip for theme.
 
