@@ -35,7 +35,7 @@ Difficulty notes below describe technical scope—not calendar estimates.
 
 ---
 
-## Phase 2 — Application shell & foundation ✅ (current)
+## Phase 2 — Application shell & foundation ✅
 
 **Scope:** Static app skeleton with routing, design tokens, storage adapter, and empty module views.
 
@@ -56,19 +56,19 @@ Difficulty notes below describe technical scope—not calendar estimates.
 
 ---
 
-## Phase 3 — Core application lifecycle
+## Phase 3 — Core application lifecycle ✅ (current)
 
-**Scope:** Applications CRUD, list UX, Kanban, Dashboard summaries.
+**Scope:** Applications CRUD, list UX, search/filter/sort, Dashboard summaries from LocalStorage. Full Kanban drag-and-drop deferred (board shell remains from Phase 2).
 
 | ID | Milestone | Stories |
 |----|-----------|---------|
-| M3.1 | Applications repository + forms + list | US-01, US-02, US-04 |
-| M3.2 | Search, filter, sort | US-03 |
-| M3.3 | Kanban board + status moves | US-05 |
-| M3.4 | Dashboard counts & upcoming hooks | US-06 (events may be stubbed) |
-| M3.5 | Playwright: smoke + applications + kanban | Test plan §5 |
+| M3.1 | Applications repository + forms + list + detail | US-01, US-02, US-04 |
+| M3.2 | Search, filter, sort, result counts | US-03 |
+| M3.3 | Kanban board + status moves | Deferred — status change available on detail/list; board DnD in a follow-up |
+| M3.4 | Dashboard counts & upcoming follow-ups | US-06 (calendar events still Phase 4) |
+| M3.5 | Unit + Playwright application flows | validators, selectors, CRUD e2e |
 
-**Exit criteria:** Full status lifecycle without companies/contacts still usable via free-text company snapshot.
+**Exit criteria:** Full application lifecycle with free-text company snapshot; data persists across reload.
 
 ---
 

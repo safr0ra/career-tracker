@@ -55,9 +55,9 @@ Wishlist → Applied → In Review → Interview → Offer · Rejected · Withdr
 
 ## Project status
 
-**Phase 2 — Application shell & foundation** (current)
+**Phase 3 — Application CRUD & dashboard data** (current)
 
-Navigable UI shell with design tokens, light/dark themes, hash routing, LocalStorage meta bootstrap, and empty-state layouts for all eight modules. Full CRUD begins in Phase 3. See the [roadmap](docs/ROADMAP.md).
+Create, view, edit, delete, duplicate, search, filter, and sort applications with LocalStorage persistence. Dashboard statistics reflect your stored data (or dashes when empty). Kanban DnD, Calendar events, and Analytics charts remain for later phases. See the [roadmap](docs/ROADMAP.md).
 
 ## Getting started
 
@@ -67,14 +67,16 @@ git clone https://github.com/safr0ra/career-tracker.git
 cd career-tracker
 
 # Serve locally (any static server; required for ES modules)
-npx --yes serve .
+npm start
 
-# Open the printed local URL (for example http://localhost:3000)
+# Unit tests (domain validators & selectors)
+npm test
+
+# Optional Playwright e2e (install browsers first: npx playwright install chromium)
+npm run test:e2e
 ```
 
 GitHub Pages: serve the repository root with relative asset paths (`./src/…`, `./public/…`) so the app works under `/career-tracker/`.
-
-Playwright automated suites are planned from Phase 3 onward.
 
 ## Contributing
 

@@ -47,7 +47,9 @@ export function closeModal() {
  *   confirmLabel?: string,
  *   cancelLabel?: string,
  *   danger?: boolean,
- *   onConfirm?: () => void
+ *   size?: 'md' | 'lg',
+ *   hideConfirm?: boolean,
+ *   onConfirm?: () => (void | boolean | Promise<void | boolean>)
  * }} options
  */
 export function openModal(options) {
@@ -57,7 +59,7 @@ export function openModal(options) {
   root.hidden = false;
 
   const dialog = el("div", {
-    className: "modal",
+    className: `modal${options.size === "lg" ? " modal--lg" : ""}`,
     attrs: { role: "dialog", "aria-modal": "true", "aria-labelledby": "modal-title" },
   });
 
@@ -79,7 +81,7 @@ export function openModal(options) {
       ? el("div", { className: "modal__body" }, [options.body])
       : el("div", { className: "modal__body", text: options.body });
 
-  const footer = el("div", { className: "modal__footer" }, [
+  const footerChildren = [
     el(
       "button",
       {
@@ -89,21 +91,34 @@ export function openModal(options) {
         text: options.cancelLabel || "Cancel",
       },
     ),
-    el(
+  ];
+
+  if (!options.hideConfirm) {
+    const confirmBtn = el(
       "button",
       {
         className: `btn ${options.danger ? "btn--danger" : "btn--primary"}`,
         attrs: { type: "button" },
-        events: {
-          click: () => {
-            options.onConfirm?.();
-            closeModal();
-          },
-        },
         text: options.confirmLabel || "Confirm",
       },
-    ),
-  ]);
+    );
+    confirmBtn.addEventListener("click", async () => {
+      if (!options.onConfirm) {
+        closeModal();
+        return;
+      }
+      confirmBtn.disabled = true;
+      try {
+        const result = await options.onConfirm();
+        if (result !== false) closeModal();
+      } finally {
+        confirmBtn.disabled = false;
+      }
+    });
+    footerChildren.push(confirmBtn);
+  }
+
+  const footer = el("div", { className: "modal__footer" }, footerChildren);
 
   dialog.append(header, body, footer);
 
@@ -125,6 +140,8 @@ export function openModal(options) {
   };
   document.addEventListener("keydown", keyHandler);
 
-  const firstBtn = dialog.querySelector("button");
-  firstBtn?.focus();
+  const focusTarget =
+    dialog.querySelector("input, select, textarea, button.btn--primary") ||
+    dialog.querySelector("button");
+  focusTarget?.focus();
 }

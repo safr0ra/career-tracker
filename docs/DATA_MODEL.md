@@ -138,20 +138,24 @@ type Contact = {
 type Application = {
   id: string;
   title: string;              // role / position, required 1–160
-  companyId?: string | null;  // FK → Company
-  companyNameSnapshot?: string; // denormalized display fallback
+  companyId?: string | null;  // FK → Company (Phase 4+)
+  companyNameSnapshot?: string; // required in Phase 3 forms; denormalized display
   status: ApplicationStatus;  // required
-  type: ApplicationType;      // default "job"
+  type: ApplicationType;      // employment type; default "job"
   priority: Priority;         // default "medium"
-  location?: string;
+  country?: string;           // max 80
+  location?: string;          // city / region, max 120
   workMode?: "onsite" | "hybrid" | "remote" | "unknown";
   salaryMin?: number | null;  // ≥ 0
   salaryMax?: number | null;  // ≥ salaryMin if both set
   currency?: string;          // ISO 4217-like, default "EUR" or user setting
-  sourceUrl?: string;         // posting URL
-  appliedAt?: string | null;  // ISO date (YYYY-MM-DD) or date-time
+  sourceUrl?: string;         // posting URL (http/https)
+  appliedAt?: string | null;  // ISO date (YYYY-MM-DD)
   deadlineAt?: string | null;
-  contactIds: string[];       // FK → Contact[], unique ids
+  followUpAt?: string | null; // ISO date for reminder / follow-up
+  contactIds: string[];       // FK → Contact[] (Phase 4+)
+  contactNameSnapshot?: string; // free-text contact until Contacts module
+  contactEmail?: string;      // validated when present
   tags?: string[];
   notes?: string;
   isDemo?: boolean;
@@ -159,6 +163,8 @@ type Application = {
   updatedAt: string;
 };
 ```
+
+Phase 3 stores applications with `companyNameSnapshot` (and optional contact snapshots) so the pipeline works before Companies/Contacts CRUD. `companyId` / `contactIds` remain available for Phase 4 linking.
 
 ### 3.5 CalendarEvent
 

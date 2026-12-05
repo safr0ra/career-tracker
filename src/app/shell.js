@@ -7,6 +7,8 @@ import { openModal } from "../components/modal.js";
 
 /** @type {ReturnType<import('./router.js').createRouter> | null} */
 let router = null;
+/** @type {import('../data/storage/localStorageAdapter.js').createLocalStorageAdapter extends Function ? any : null} */
+let storageAdapter = null;
 
 function cycleTheme() {
   const order = ["light", "dark", "system"];
@@ -60,21 +62,41 @@ export function updateActiveNav(routeId) {
   });
 }
 
-export function updatePageHeader(route) {
+export function updatePageHeader(route, params = {}) {
   const title = document.getElementById("page-title");
   const subtitle = document.getElementById("page-subtitle");
   const eyebrow = document.getElementById("page-eyebrow");
   const actions = document.getElementById("page-actions");
 
-  if (title) setText(title, route.title);
-  if (subtitle) setText(subtitle, route.subtitle || "");
+  const resolvedTitle =
+    typeof route.resolveTitle === "function" ? route.resolveTitle(params) : route.title;
+  const resolvedSubtitle =
+    typeof route.resolveSubtitle === "function"
+      ? route.resolveSubtitle(params)
+      : route.subtitle || "";
+
+  if (title) setText(title, resolvedTitle);
+  if (subtitle) setText(subtitle, resolvedSubtitle);
   if (eyebrow) setText(eyebrow, route.eyebrow || "Career Tracker");
   if (actions) {
     clear(actions);
     if (typeof route.renderActions === "function") {
-      route.renderActions(actions, { router, openModal, showToast });
+      route.renderActions(actions, {
+        router,
+        navigate: router?.navigate,
+        openModal,
+        showToast,
+        adapter: storageAdapter,
+        params,
+        route,
+      });
     }
   }
+}
+
+export function setPageTitle(text) {
+  const title = document.getElementById("page-title");
+  if (title) setText(title, text);
 }
 
 function buildNav(groups) {
@@ -102,8 +124,9 @@ function buildNav(groups) {
   }
 }
 
-export function initShell(appRouter, navGroups) {
+export function initShell(appRouter, navGroups, adapter = null) {
   router = appRouter;
+  storageAdapter = adapter;
   buildNav(navGroups);
 
   document.getElementById("menu-toggle")?.addEventListener("click", () => {

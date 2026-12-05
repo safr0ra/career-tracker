@@ -704,6 +704,138 @@
   animation: modal-in var(--transition-modal);
 }
 
+.modal--lg {
+  width: min(100%, 44rem);
+  max-height: min(92dvh, 52rem);
+}
+
+.app-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form-grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.form-errors {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-muted);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.form-errors__title {
+  font-weight: 650;
+  margin-bottom: var(--space-2);
+}
+
+.form-errors__list {
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+
+.table-link {
+  color: var(--color-text);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.table-link:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.toolbar--stack {
+  align-items: stretch;
+}
+
+.toolbar__search {
+  flex: 1 1 100%;
+  max-width: none;
+}
+
+@media (min-width: 768px) {
+  .toolbar__search {
+    flex: 1 1 16rem;
+    max-width: 24rem;
+  }
+}
+
+.result-count {
+  margin-top: var(--space-2);
+}
+
+.detail-actions {
+  margin-bottom: var(--space-2);
+}
+
+.detail-grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.detail-item__label {
+  font-size: var(--font-size-xs);
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-1);
+}
+
+.detail-item__value {
+  font-size: var(--font-size-sm);
+  word-break: break-word;
+}
+
+.notes-block {
+  white-space: pre-wrap;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.stat-grid--metrics {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .stat-grid--metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .stat-grid--metrics {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
 @keyframes modal-in {
   from {
     opacity: 0;

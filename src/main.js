@@ -1,7 +1,8 @@
 import { bootstrapStorage } from "./data/storage/migrate.js";
 import { initTheme } from "./app/theme.js";
 import { createRouter } from "./app/router.js";
-import { initShell, updateActiveNav, updatePageHeader, getOutlet } from "./app/shell.js";
+import { initShell, updateActiveNav, updatePageHeader, getOutlet, setPageTitle } from "./app/shell.js";
+import { createApplicationsRepo } from "./data/repositories/applicationsRepo.js";
 import { initToast } from "./components/toast.js";
 import { initModal } from "./components/modal.js";
 import { clear } from "./lib/dom.js";
@@ -36,6 +37,25 @@ const routes = [
     icon: "briefcase",
     group: "main",
     render: renderApplications,
+    renderActions: renderApplicationsActions,
+  },
+  {
+    id: "application-detail",
+    path: "/applications/:id",
+    title: "Application",
+    eyebrow: "Pipeline",
+    subtitle: "Application details and status.",
+    nav: false,
+    resolveTitle: () => "Application",
+    render: async (ctx) => {
+      await renderApplications(ctx);
+      try {
+        const app = await createApplicationsRepo(ctx.adapter).getById(ctx.params.id);
+        if (app) setPageTitle(app.title);
+      } catch {
+        /* detail view handles errors */
+      }
+    },
     renderActions: renderApplicationsActions,
   },
   {
@@ -166,8 +186,9 @@ async function boot() {
 
   const router = createRouter(routes, {
     onChange: async (route, params) => {
-      updateActiveNav(route.id);
-      updatePageHeader(route);
+      const navId = route.id === "application-detail" ? "applications" : route.id;
+      updateActiveNav(navId);
+      updatePageHeader(route, params);
       const outlet = getOutlet();
       if (!outlet) return;
       clear(outlet);
@@ -184,7 +205,7 @@ async function boot() {
     },
   });
 
-  initShell(router, navGroups);
+  initShell(router, navGroups, adapter);
   router.start();
 }
 
