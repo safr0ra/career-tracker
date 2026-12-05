@@ -2,8 +2,9 @@ import { createLocalStorageAdapter } from "./localStorageAdapter.js";
 import { createCompany, createContact, createApplication } from "../../domain/entities.js";
 import { normalizeCompanyName } from "../../domain/enums.js";
 import { syncFollowUpEvents } from "../sync/followUpSync.js";
+import { migrateApplicationAnalyticsFields } from "../../domain/milestones.js";
 
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 4;
 
 const META_KEY = "meta";
 const COLLECTION_KEYS = ["applications", "companies", "contacts", "events"];
@@ -156,6 +157,12 @@ export async function bootstrapStorage(adapter = createLocalStorageAdapter()) {
     migrated = true;
   }
 
+  if (version < 4) {
+    await migrateAnalyticsFields(adapter);
+    version = 4;
+    migrated = true;
+  }
+
   if (!["light", "dark", "system"].includes(meta.theme)) {
     meta.theme = "system";
     migrated = true;
@@ -187,4 +194,33 @@ export async function saveMeta(adapter, patch) {
 
 export async function getMeta(adapter) {
   return (await adapter.get(META_KEY)) || defaultMeta();
+}
+
+/**
+ * Add milestones + statusHistory using only existing timestamps (no invented dates).
+ */
+export async function migrateAnalyticsFields(adapter) {
+  const applications = (await adapter.get("applications")) || [];
+  if (!Array.isArray(applications) || !applications.length) {
+    return { updated: 0 };
+  }
+
+  let updated = 0;
+  const next = applications.map((app) => {
+    const { milestones, statusHistory } = migrateApplicationAnalyticsFields(app);
+    const sameMilestones =
+      JSON.stringify(app.milestones || {}) === JSON.stringify(milestones);
+    const sameHistory =
+      JSON.stringify(app.statusHistory || []) === JSON.stringify(statusHistory);
+    if (sameMilestones && sameHistory) return app;
+    updated += 1;
+    return {
+      ...app,
+      milestones,
+      statusHistory,
+    };
+  });
+
+  if (updated) await adapter.set("applications", next);
+  return { updated };
 }

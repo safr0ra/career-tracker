@@ -6,11 +6,12 @@ import { createEventsRepo } from "../../data/repositories/eventsRepo.js";
 import { syncFollowUpEvents } from "../../data/sync/followUpSync.js";
 import { StorageError } from "../../data/storage/adapter.js";
 import { companyDisplayName } from "../../domain/entities.js";
+import { getRecentApplications, formatDisplayDate } from "../../domain/selectors.js";
 import {
-  summarizeApplications,
-  getRecentApplications,
-  formatDisplayDate,
-} from "../../domain/selectors.js";
+  computeAnalyticsMetrics,
+  formatMetricValue,
+  summarizeForDashboard,
+} from "../../domain/analytics.js";
 import {
   getTodaysEvents,
   getUpcomingByType,
@@ -95,7 +96,8 @@ export async function renderDashboard(ctx) {
     return;
   }
 
-  const summary = summarizeApplications(applications);
+  const analytics = computeAnalyticsMetrics(applications, { events });
+  const pipeline = summarizeForDashboard(applications, events);
   const eventSummary = summarizeEvents(events);
   const recent = getRecentApplications(applications, 5);
   const todayEvents = getTodaysEvents(events).filter((e) => !e.completed);
@@ -108,21 +110,27 @@ export async function renderDashboard(ctx) {
   const stats = el("div", { className: "stat-grid stat-grid--metrics" }, [
     statCard({
       label: "Total applications",
-      value: applications.length ? summary.total : "—",
+      value: applications.length ? analytics.total : "—",
       hint: applications.length ? "All saved applications" : "Add an application to begin",
       accent: true,
       iconName: "briefcase",
     }),
     statCard({
+      label: "Submitted",
+      value: applications.length ? analytics.submitted : "—",
+      hint: "Excludes Wishlist (shared Analytics rule)",
+      iconName: "file-text",
+    }),
+    statCard({
       label: "Interviews",
-      value: applications.length ? summary.interviews : "—",
+      value: applications.length ? pipeline.interviews : "—",
       hint: "Applications currently in interview",
       iconName: "users",
     }),
     statCard({
-      label: "Offers",
-      value: applications.length ? summary.offers : "—",
-      hint: "Offer status",
+      label: "Response rate",
+      value: applications.length ? formatMetricValue("responseRate", analytics) : "—",
+      hint: "Responses ÷ submitted",
       iconName: "sparkles",
     }),
     statCard({
@@ -138,15 +146,9 @@ export async function renderDashboard(ctx) {
       iconName: "users",
     }),
     statCard({
-      label: "Upcoming due dates",
-      value: hasData ? eventSummary.deadlines : "—",
-      hint: "Deadline events · next 14 days",
-      iconName: "file-text",
-    }),
-    statCard({
       label: "Overdue follow-ups",
-      value: hasData ? eventSummary.overdue : "—",
-      hint: "Open past-due calendar events",
+      value: hasData ? analytics.overdueFollowUps : "—",
+      hint: "Shared with Analytics overdue follow-ups",
       iconName: "circle-alert",
     }),
   ]);
@@ -286,6 +288,13 @@ export async function renderDashboard(ctx) {
         "No completed events yet",
         "Completed events are kept for history and stay out of overdue lists.",
       ),
+    ]),
+    el("p", { className: "u-text-sm u-text-muted u-mt-4" }, [
+      el("a", {
+        className: "table-link",
+        attrs: { href: "#/analytics" },
+        text: "Open Analytics for charts, conversion rates, and filtered reports →",
+      }),
     ]),
   );
 }

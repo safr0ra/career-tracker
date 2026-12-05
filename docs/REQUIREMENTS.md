@@ -108,8 +108,12 @@ These may be reconsidered after a stable local-first MVP (see [ROADMAP.md](ROADM
 |----|-------------|----------|
 | FR-N1 | Status distribution chart | Must |
 | FR-N2 | Applications over time (created/applied) chart | Must |
-| FR-N3 | Conversion metrics (e.g. applied → interview, interview → offer) | Should |
+| FR-N3 | Conversion metrics (response / interview / offer / rejection rates) | Must |
 | FR-N4 | Use Chart.js for visualizations | Must |
+| FR-N5 | Filters: date range, country, company, industry, work mode, type | Must |
+| FR-N6 | Shared metric helpers with Dashboard; wishlist excluded from submitted | Must |
+| FR-N7 | Milestone timestamps + status history; never invent missing dates | Must |
+| FR-N8 | Accessible data-table alternatives, print report without contact PII | Should |
 
 ### 3.9 Settings
 

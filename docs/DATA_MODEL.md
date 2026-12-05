@@ -2,7 +2,7 @@
 
 **Product:** Career Tracker  
 **Persistence:** LocalStorage (JSON arrays)  
-**Schema version:** `3` (calendar events + follow-up sync)
+**Schema version:** `4` (analytics milestones + status history)
 
 ---
 
@@ -91,7 +91,7 @@ All primary keys are opaque string IDs (UUID v4 recommended).
 
 ```ts
 type Meta = {
-  schemaVersion: number;      // currently 3
+  schemaVersion: number;      // currently 4
   theme: ThemePreference;
   demoDataLoaded: boolean;
   createdAt: string;          // ISO-8601
@@ -175,6 +175,18 @@ type Application = {
   contactEmail?: string;      // validated when present
   tags?: string[];
   notes?: string;
+  milestones: {
+    submittedAt?: string | null;  // YYYY-MM-DD when first submitted
+    responseAt?: string | null;   // first employer response
+    interviewAt?: string | null;  // first interview stage
+    offerAt?: string | null;
+    rejectedAt?: string | null;
+  };
+  statusHistory: Array<{
+    status: ApplicationStatus;
+    at: string;                   // ISO or YYYY-MM-DD; never invented
+    note?: string;
+  }>;
   isDemo?: boolean;
   createdAt: string;
   updatedAt: string;
@@ -182,6 +194,8 @@ type Application = {
 ```
 
 Schema **v2** migrates unique `companyNameSnapshot` / contact snapshot values into Company and Contact records and sets `companyId` / `contactIds` without deleting applications. Snapshots remain as display fallbacks when links are removed.
+
+Schema **v4** adds `milestones` and `statusHistory`. Migration copies `appliedAt` → `milestones.submittedAt` only when `appliedAt` already exists and status is not Wishlist. Other milestone dates stay `null` — historical response/interview/offer timestamps are **never fabricated**. Status transitions after v4 stamp milestones at transition time.
 
 ### 3.5 CalendarEvent
 
@@ -303,11 +317,22 @@ LocalStorage has no DB indexes; repositories may build in-memory maps:
 - `eventsByDay` / range queries for calendar
 - `contactsByCompanyId`
 
-Selectors for analytics:
+### Analytics selectors (shared: `src/domain/analytics.js`)
 
-- Count by status  
-- Time series of `createdAt` / `appliedAt`  
-- Conversion = interviews / applied, offers / interviews (define denominators in UI copy)
+| Metric | Rule |
+|--------|------|
+| **Total** | All applications in the current filter set |
+| **Submitted** | Has `milestones.submittedAt`, or non-wishlist with `appliedAt`, or status in submitted set. **Wishlist excluded.** |
+| **Responses** | `milestones.responseAt` **or** status in {in_review, interview, offer, rejected} |
+| **Interviews / offers / rejections** | Milestone timestamps when present; otherwise current status. Milestones survive later status changes so conversion is not lost. |
+| **Pending** | Current status in {applied, in_review, interview} |
+| **Response / interview / offer / rejection rate** | Count ÷ **submitted**. If submitted is 0, rate is `null` (UI shows `—`) — never divide by zero. |
+| **Average response time** | Mean days between `submittedAt` (or `appliedAt`) and `responseAt` only when **both** exist and the delta is ≥ 0. Missing history is skipped, never invented. |
+| **Follow-ups** | Completed / overdue from calendar `follow_up` events (plus overdue application `followUpAt` as a floor for overdue). |
+
+Filters: all time, last 7/30/90 days, custom range, country, company, industry (via linked company), work mode, employment type. Activity date for range filters is `appliedAt`, else `createdAt` date. Contact emails/phones are **not** included in analytics charts or print reports.
+
+Dashboard summary cards use the same `computeAnalyticsMetrics` / `summarizeForDashboard` helpers so counts stay consistent after create/edit/delete (`app:data-changed`).
 
 ---
 
@@ -318,4 +343,4 @@ Selectors for analytics:
 3. Persist upgraded collections + new version atomically when possible (single write batch).
 4. On failure, keep prior data and surface recovery options.
 
-Version **1** shipped with Phase 2–4. Version **2** (Phase 5) runs `migrateSnapshotsToEntities`. Version **3** (Phase 6) runs follow-up/deadline calendar sync.
+Version **1** shipped with Phase 2–4. Version **2** (Phase 5) runs `migrateSnapshotsToEntities`. Version **3** (Phase 6) runs follow-up/deadline calendar sync. Version **4** (Phase 7) runs `migrateAnalyticsFields` (milestones + statusHistory without inventing missing dates).

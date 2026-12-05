@@ -984,6 +984,96 @@ body.is-kanban-dragging .kanban {
   text-align: left;
 }
 
+/* Analytics */
+
+.analytics-kpis {
+  margin-bottom: var(--space-4);
+}
+
+.analytics-charts {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .analytics-charts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.chart-frame {
+  position: relative;
+  height: 16rem;
+  width: 100%;
+}
+
+.analytics-alt summary {
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.analytics-rules {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.analytics-table-wrap {
+  margin-top: var(--space-3);
+}
+
+@media print {
+  .sidebar,
+  .topbar,
+  .print-hide,
+  .toast-region,
+  .modal-root,
+  .demo-banner {
+    display: none !important;
+  }
+
+  .app-shell,
+  .app-main,
+  .page-content {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    color: black !important;
+  }
+
+  .analytics-chart-panel,
+  .stat-card,
+  .panel {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+  }
+
+  .chart-frame {
+    height: 12rem;
+  }
+
+  body.print-analytics .analytics-alt {
+    display: block !important;
+  }
+
+  body.print-analytics .analytics-alt summary {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-frame canvas {
+    transition: none !important;
+  }
+}
+
 /* Modal */
 
 .modal-root[hidden] {
