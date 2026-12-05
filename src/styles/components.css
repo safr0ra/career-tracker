@@ -1350,7 +1350,9 @@ body.is-kanban-dragging .kanban {
 }
 
 .toast {
-  pointer-events: auto;
+  /* Non-modal status: do not intercept clicks on underlying controls (e.g. Settings
+     danger actions under the bottom-right toast stack). Close stays interactive. */
+  pointer-events: none;
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
@@ -1379,6 +1381,7 @@ body.is-kanban-dragging .kanban {
 
 .toast__close {
   flex-shrink: 0;
+  pointer-events: auto;
   color: var(--color-text-muted);
 }
 
