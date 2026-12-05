@@ -26,13 +26,19 @@ export function showToast(message, options = {}) {
     el("div", { className: "toast__message", text: message }),
   );
 
+  const dismiss = () => {
+    window.clearTimeout(timerId);
+    timerId = 0;
+    toast.remove();
+  };
+
   const closeBtn = el(
     "button",
     {
       className: "btn btn--icon btn--ghost toast__close",
       attrs: { type: "button", "aria-label": "Dismiss notification" },
       events: {
-        click: () => toast.remove(),
+        click: dismiss,
       },
     },
     [icon("x", { className: "icon icon--sm" })],
@@ -40,9 +46,31 @@ export function showToast(message, options = {}) {
   toast.append(closeBtn);
   region.append(toast);
 
-  const timer = window.setTimeout(() => toast.remove(), duration);
-  toast.addEventListener("mouseenter", () => clearTimeout(timer));
-  toast.addEventListener("focusin", () => clearTimeout(timer));
+  // Pause/resume on hover or focus — never cancel permanently (Playwright retries
+  // that hover the toast would otherwise leave notifications stuck forever).
+  let remaining = duration;
+  let startedAt = Date.now();
+  let timerId = window.setTimeout(dismiss, remaining);
+
+  const pause = () => {
+    if (!timerId) return;
+    window.clearTimeout(timerId);
+    timerId = 0;
+    remaining = Math.max(0, remaining - (Date.now() - startedAt));
+  };
+
+  const resume = () => {
+    if (timerId || remaining <= 0 || !toast.isConnected) return;
+    startedAt = Date.now();
+    timerId = window.setTimeout(dismiss, remaining);
+  };
+
+  toast.addEventListener("mouseenter", pause);
+  toast.addEventListener("mouseleave", resume);
+  toast.addEventListener("focusin", pause);
+  toast.addEventListener("focusout", (event) => {
+    if (!toast.contains(/** @type {Node|null} */ (event.relatedTarget))) resume();
+  });
 }
 
 export function clearToasts() {
