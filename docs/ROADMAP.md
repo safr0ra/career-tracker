@@ -172,7 +172,22 @@ Optional follow-ups (portfolio polish): Firefox/WebKit matrix in CI, physical iO
 
 ---
 
-## Phase 10 — Future backend readiness (post-MVP)
+## Phase 10 — Production readiness & v1.0.0 release ✅
+
+| ID | Milestone |
+|----|-----------|
+| M10.1 | Production cleanup, version `1.0.0`, Settings version surface |
+| M10.2 | Metadata (title, description, OG/Twitter without fake images), favicon, apple-touch, web manifest |
+| M10.3 | GitHub Pages workflow (`pages.yml`): test gate → assemble `_site` → deploy-pages |
+| M10.4 | Relative assets, `.nojekyll`, `404.html` hash SPA fallback |
+| M10.5 | README (demo link, screenshots from real build, guides), CHANGELOG, DEPLOYMENT.md |
+| M10.6 | Final automated verification (lint, unit, Playwright) before release tag |
+
+**Exit criteria:** App marked v1.0.0; Pages workflow present and gated by tests; README/CHANGELOG complete with real screenshots; live demo claimed only after Pages verification.
+
+---
+
+## Phase 11 — Future backend readiness (post-MVP)
 
 Not required for portfolio MVP. Technical direction:
 
@@ -197,7 +212,8 @@ Phase 1 Docs
                         → Phase 7 Analytics + Statistics
                             → Phase 8 Import/Export + Demo + Settings
                                 → Phase 9 QA + Security + Performance + CI
-                                    → Phase 10 Backend (optional)
+                                    → Phase 10 v1.0.0 + GitHub Pages
+                                        → Phase 11 Backend (optional)
 ```
 
 ---

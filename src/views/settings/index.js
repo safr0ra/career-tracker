@@ -5,6 +5,7 @@ import { getPreferences, setPreferences } from "../../app/preferencesStore.js";
 import { showToast } from "../../components/toast.js";
 import { openModal, closeModal } from "../../components/modal.js";
 import { CURRENT_SCHEMA_VERSION } from "../../data/storage/migrate.js";
+import { APP_RELEASE_LABEL } from "../../app/version.js";
 import { StorageError } from "../../data/storage/adapter.js";
 import { createApplicationsRepo } from "../../data/repositories/applicationsRepo.js";
 import { createCompaniesRepo } from "../../data/repositories/companiesRepo.js";
@@ -775,7 +776,11 @@ export async function renderSettings(ctx) {
       }),
       el("p", {
         className: "u-text-sm u-text-muted u-mt-2",
-        text: `Schema version: ${CURRENT_SCHEMA_VERSION}. Storage key prefix: career-tracker:`,
+        text: `App ${APP_RELEASE_LABEL} · schema v${CURRENT_SCHEMA_VERSION} · LocalStorage prefix career-tracker:`,
+      }),
+      el("p", {
+        className: "u-text-sm u-text-muted u-mt-2",
+        text: `Deploying new app versions does not wipe browser LocalStorage for this origin. Export backups before clearing site data.`,
       }),
       row(
         "Reset preferences",

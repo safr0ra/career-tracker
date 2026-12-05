@@ -1,9 +1,10 @@
-# Test Execution Report — Phase 9
+# Test Execution Report — Phase 9 (+ Phase 10 re-verification)
 
 **Product:** Career Tracker  
-**Branch:** `cursor/phase-9-qa-security-performance-6693`  
+**Branch (Phase 9):** `cursor/phase-9-qa-security-performance-6693`  
+**Branch (Phase 10 re-run):** `cursor/phase-10-v1-release-pages-6693`  
 **Executed:** 2026-12-05 (Europe/Tallinn)  
-**Environment:** Ubuntu CI-like VM, Node 22, Playwright Chromium, static `serve` on `:4173`
+**Environment:** Ubuntu CI-like VM, Node 22, Playwright Chromium, static `serve` on `:4173` (Pages path sim on `:4180`)
 
 **Honesty rule:** Only measured results are listed. Catalog cases without a matching automated or manual run remain **Not Run**.
 
@@ -116,3 +117,20 @@ Runs on PRs and pushes to `main`: `npm ci` → `lint` → `unit` → Playwright 
 - Physical iPhone Safari: **Not Run**
 - Firefox/WebKit Playwright matrix: **Not Run** (this report)
 - Lighthouse on Analytics with 1000 LocalStorage rows: **Not Run**
+- **Live** GitHub Pages origin (`https://safr0ra.github.io/career-tracker/`): **Not verified** until Pages is enabled and `pages.yml` succeeds on `main`
+
+---
+
+## 8. Phase 10 re-verification (v1.0.0 packaging)
+
+Re-run on `cursor/phase-10-v1-release-pages-6693` after version/metadata/Pages workflow changes:
+
+| Command / check | Result |
+|-----------------|--------|
+| `npm run lint` | Passed (0 errors, 0 warnings) |
+| `npm test` | Passed (all unit suites) |
+| `npm run test:e2e` | **36 passed** (Chromium, ~25 s) |
+| Local Pages sim (`python3 -m http.server` root with `/career-tracker/` tree) | Trailing-slash and `index.html` URLs: assets resolve under `/career-tracker/src/…`; no asset 404s |
+| Hash navigation + reload on `#/analytics` under `/career-tracker/` | Passed |
+| Local root `http://127.0.0.1:4173/` after `<base>` bootstrap | Passed (`/src/main.js`, no asset 404s) |
+| Production deploy to github.io | **Not Run** (requires merge + repository Pages settings) |

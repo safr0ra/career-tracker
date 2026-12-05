@@ -143,9 +143,10 @@ export function initShell(appRouter, navGroups, adapter = null) {
   });
 
   document.getElementById("notify-btn")?.addEventListener("click", () => {
-    showToast("No new notifications. Interview reminders will appear here in a later phase.", {
-      type: "info",
-    });
+    showToast(
+      "No push notifications in this browser build. Use Calendar follow-ups and .ics export for reminders.",
+      { type: "info" },
+    );
   });
 
   const search = document.getElementById("global-search");
