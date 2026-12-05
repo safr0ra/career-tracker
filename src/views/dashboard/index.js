@@ -2,16 +2,28 @@ import { el, clear } from "../../lib/dom.js";
 import { icon } from "../../lib/icons.js";
 import { emptyState } from "../../components/emptyState.js";
 import { createApplicationsRepo } from "../../data/repositories/applicationsRepo.js";
+import { createEventsRepo } from "../../data/repositories/eventsRepo.js";
+import { syncFollowUpEvents } from "../../data/sync/followUpSync.js";
 import { StorageError } from "../../data/storage/adapter.js";
 import { companyDisplayName } from "../../domain/entities.js";
 import {
   summarizeApplications,
   getRecentApplications,
-  getUpcomingFollowUps,
   formatDisplayDate,
 } from "../../domain/selectors.js";
+import {
+  getTodaysEvents,
+  getUpcomingByType,
+  getOverdueEvents,
+  getCompletedEvents,
+  summarizeEvents,
+  isEventOverdue,
+} from "../../domain/eventSelectors.js";
+import { eventTypeLabel } from "../../domain/enums.js";
+import { formatDisplayTime } from "../../lib/dates.js";
 import { statusLabel } from "../../domain/statuses.js";
 import { openApplicationEditor } from "../applications/index.js";
+import { openEventEditor } from "../calendar/index.js";
 import { showToast } from "../../components/toast.js";
 
 function statCard({ label, value, hint, accent, iconName }) {
@@ -27,19 +39,47 @@ function statCard({ label, value, hint, accent, iconName }) {
   return card;
 }
 
+function eventRow(event, { navigate }) {
+  return el("div", { className: "list-row" }, [
+    el("div", { className: "u-min-w-0" }, [
+      el("a", {
+        className: "list-row__title table-link",
+        attrs: { href: "#/calendar" },
+        text: event.title,
+      }),
+      el("div", {
+        className: "list-row__meta",
+        text: [
+          eventTypeLabel(event.type),
+          event.allDay ? "All day" : formatDisplayTime(event.startsAt),
+          event.completed ? "Completed" : isEventOverdue(event) ? "Overdue" : "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      }),
+    ]),
+    el("div", {
+      className: "u-text-xs u-text-muted",
+      text: formatDisplayDate(event.startsAt),
+    }),
+  ]);
+}
+
 export async function renderDashboard(ctx) {
   const { outlet, navigate, adapter } = ctx;
   clear(outlet);
 
-  const repo = createApplicationsRepo(adapter);
   let applications = [];
+  let events = [];
   try {
-    applications = await repo.list();
+    await syncFollowUpEvents(adapter);
+    applications = await createApplicationsRepo(adapter).list();
+    events = await createEventsRepo(adapter).list();
   } catch (err) {
     const message =
       err instanceof StorageError
         ? err.message
-        : "Could not load applications from LocalStorage.";
+        : "Could not load dashboard data from LocalStorage.";
     showToast(message, { type: "error" });
     outlet.append(
       el("div", { className: "panel" }, [
@@ -56,53 +96,58 @@ export async function renderDashboard(ctx) {
   }
 
   const summary = summarizeApplications(applications);
+  const eventSummary = summarizeEvents(events);
   const recent = getRecentApplications(applications, 5);
-  const followUps = getUpcomingFollowUps(applications, 14);
-  const hasData = applications.length > 0;
+  const todayEvents = getTodaysEvents(events).filter((e) => !e.completed);
+  const interviews = getUpcomingByType(events, "interview", 14);
+  const deadlines = getUpcomingByType(events, "deadline", 14);
+  const overdue = getOverdueEvents(events);
+  const completed = getCompletedEvents(events, 5);
+  const hasData = applications.length > 0 || events.length > 0;
 
   const stats = el("div", { className: "stat-grid stat-grid--metrics" }, [
     statCard({
       label: "Total applications",
-      value: hasData ? summary.total : "—",
-      hint: hasData ? "All saved applications" : "Add an application to begin",
+      value: applications.length ? summary.total : "—",
+      hint: applications.length ? "All saved applications" : "Add an application to begin",
       accent: true,
       iconName: "briefcase",
     }),
     statCard({
-      label: "Submitted",
-      value: hasData ? summary.submitted : "—",
-      hint: "Applied and beyond",
-      iconName: "file-text",
-    }),
-    statCard({
-      label: "Under review",
-      value: hasData ? summary.underReview : "—",
-      hint: "In review status",
-      iconName: "search",
-    }),
-    statCard({
       label: "Interviews",
-      value: hasData ? summary.interviews : "—",
-      hint: "Interview stage",
+      value: applications.length ? summary.interviews : "—",
+      hint: "Applications currently in interview",
       iconName: "users",
     }),
     statCard({
       label: "Offers",
-      value: hasData ? summary.offers : "—",
+      value: applications.length ? summary.offers : "—",
       hint: "Offer status",
       iconName: "sparkles",
     }),
     statCard({
-      label: "Rejections",
-      value: hasData ? summary.rejections : "—",
-      hint: "Rejected status",
-      iconName: "circle-alert",
+      label: "Today’s events",
+      value: hasData ? eventSummary.today : "—",
+      hint: "Open calendar events today",
+      iconName: "calendar",
     }),
     statCard({
-      label: "Upcoming follow-ups",
-      value: hasData ? summary.upcomingFollowUps : "—",
-      hint: "Next 14 days",
-      iconName: "calendar",
+      label: "Upcoming meetings",
+      value: hasData ? eventSummary.interviews : "—",
+      hint: "Interview events · next 14 days",
+      iconName: "users",
+    }),
+    statCard({
+      label: "Upcoming due dates",
+      value: hasData ? eventSummary.deadlines : "—",
+      hint: "Deadline events · next 14 days",
+      iconName: "file-text",
+    }),
+    statCard({
+      label: "Overdue follow-ups",
+      value: hasData ? eventSummary.overdue : "—",
+      hint: "Open past-due calendar events",
+      iconName: "circle-alert",
     }),
   ]);
 
@@ -154,78 +199,110 @@ export async function renderDashboard(ctx) {
     ]),
   ]);
 
-  const upcomingPanel = el("section", { className: "panel" }, [
-    el("div", { className: "panel__header" }, [el("h2", { text: "Upcoming follow-ups" })]),
-    el("div", { className: "panel__body" }, [
-      followUps.length
-        ? el(
-            "div",
-            {},
-            followUps.map((app) =>
-              el("div", { className: "list-row" }, [
-                el("div", { className: "u-min-w-0" }, [
-                  el("a", {
-                    className: "list-row__title table-link",
-                    attrs: { href: `#/applications/${app.id}` },
-                    text: app.title,
-                  }),
-                  el("div", {
-                    className: "list-row__meta",
-                    text: companyDisplayName(app),
-                  }),
-                ]),
-                el("div", {
-                  className: "u-text-xs u-text-muted",
-                  text: formatDisplayDate(app.followUpAt),
-                }),
-              ]),
-            ),
-          )
-        : emptyState({
-            icon: "calendar",
-            title: "No upcoming follow-ups",
-            text: hasData
-              ? "None of your applications have a follow-up date in the next 14 days."
-              : "Follow-up dates you set on applications will appear here.",
-            secondaryLabel: "Open applications",
-            onSecondary: () => navigate("/applications"),
-          }),
-    ]),
-  ]);
+  function eventsPanel(title, list, emptyTitle, emptyText) {
+    return el("section", { className: "panel" }, [
+      el("div", { className: "panel__header" }, [
+        el("h2", { text: title }),
+        el(
+          "button",
+          {
+            className: "btn btn--ghost btn--sm",
+            attrs: { type: "button" },
+            events: { click: () => navigate("/calendar") },
+            text: "Calendar",
+          },
+        ),
+      ]),
+      el("div", { className: "panel__body" }, [
+        list.length
+          ? el(
+              "div",
+              {},
+              list.map((event) => eventRow(event, { navigate })),
+            )
+          : emptyState({
+              icon: "calendar",
+              title: emptyTitle,
+              text: emptyText,
+              secondaryLabel: "Open calendar",
+              onSecondary: () => navigate("/calendar"),
+            }),
+      ]),
+    ]);
+  }
 
-  const chartPanel = el("section", { className: "panel" }, [
-    el("div", { className: "panel__header" }, [
-      el("h2", { text: "Activity overview" }),
-      el("span", { className: "badge badge--neutral", text: "Charts in Phase 5" }),
-    ]),
-    el("div", { className: "panel__body" }, [
-      el("div", {
-        className: "chart-placeholder",
-        attrs: { role: "img", "aria-label": "Chart placeholder for application activity" },
-        text: hasData
-          ? `You currently have ${summary.total} application${summary.total === 1 ? "" : "s"} stored locally. Charts arrive in Phase 5.`
-          : "Charts will render with Chart.js in Phase 5 once you have local data.",
-      }),
-    ]),
-  ]);
+  if (!hasData) {
+    outlet.append(
+      el("div", { className: "demo-banner" }, [
+        icon("info"),
+        el("p", {
+          text: "Statistics show dashes until you create applications or calendar events. Nothing here is invented sample data.",
+        }),
+      ]),
+    );
+  }
 
   outlet.append(
-    hasData
-      ? null
-      : el("div", { className: "demo-banner" }, [
-          icon("info"),
-          el("p", {
-            text: "Statistics show dashes until you create applications. Nothing here is invented sample data.",
-          }),
-        ]),
+    el("div", { className: "demo-banner" }, [
+      icon("info"),
+      el("p", {
+        text: "In-browser reminders only fire while this tab is open. Use .ics export from an event for Apple/Google/Outlook calendars.",
+      }),
+    ]),
     stats,
-    el("div", { className: "dashboard-grid u-mt-5" }, [recentPanel, upcomingPanel]),
-    el("div", { className: "u-mt-4" }, [chartPanel]),
+    el("div", { className: "dashboard-grid u-mt-5" }, [
+      eventsPanel(
+        "Today’s events",
+        todayEvents,
+        "Nothing scheduled today",
+        "Interviews and follow-ups for today will appear here.",
+      ),
+      eventsPanel(
+        "Overdue follow-ups",
+        overdue.slice(0, 8),
+        "No overdue items",
+        "Past-due open events show here until completed or rescheduled.",
+      ),
+    ]),
+    el("div", { className: "dashboard-grid u-mt-4" }, [
+      eventsPanel(
+        "Upcoming interviews",
+        interviews.slice(0, 8),
+        "No upcoming interviews",
+        "Interview events in the next 14 days will list here.",
+      ),
+      eventsPanel(
+        "Upcoming deadlines",
+        deadlines.slice(0, 8),
+        "No upcoming deadlines",
+        "Deadline events in the next 14 days will list here.",
+      ),
+    ]),
+    el("div", { className: "dashboard-grid u-mt-4" }, [
+      recentPanel,
+      eventsPanel(
+        "Recently completed",
+        completed,
+        "No completed events yet",
+        "Completed events are kept for history and stay out of overdue lists.",
+      ),
+    ]),
   );
 }
 
 export function renderDashboardActions(container, { adapter, navigate }) {
   container.append(
+    el(
+      "button",
+      {
+        className: "btn btn--secondary",
+        attrs: { type: "button" },
+        events: {
+          click: () => openEventEditor({ adapter, defaultDate: new Date() }),
+        },
+      },
+      [icon("calendar", { className: "icon icon--sm" }), "Add event"],
+    ),
     el(
       "button",
       {

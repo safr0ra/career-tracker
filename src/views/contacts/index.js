@@ -15,6 +15,8 @@ import {
 import { contactDisplayName } from "../../domain/entities.js";
 import { formatDisplayDate, isFollowUpOverdue } from "../../domain/selectors.js";
 import { statusLabel } from "../../domain/statuses.js";
+import { openQuickFollowUp } from "../calendar/index.js";
+import { toDateKey } from "../../lib/dates.js";
 
 function handleError(err) {
   if (err instanceof StorageError) {
@@ -378,6 +380,24 @@ async function renderContactDetail(ctx) {
         attrs: { type: "button" },
         events: { click: () => navigate("/contacts") },
         text: "Back",
+      }),
+      el("button", {
+        className: "btn btn--secondary",
+        attrs: { type: "button" },
+        events: {
+          click: () =>
+            openQuickFollowUp({
+              adapter,
+              title: `Follow-up: ${contactDisplayName(contact)}`,
+              date: contact.nextFollowUpAt || toDateKey(new Date()),
+              contactId: contact.id,
+              companyId: contact.companyId || null,
+              onSaved: async () => {
+                await renderContactDetail({ ...ctx, params: { id: contact.id } });
+              },
+            }),
+        },
+        text: "Schedule follow-up",
       }),
       el("button", {
         className: "btn btn--secondary",

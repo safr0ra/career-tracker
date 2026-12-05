@@ -101,10 +101,12 @@ test.describe("Companies and Contacts", () => {
     await page.getByRole("link", { name: "Northwind Labs" }).click();
     await page.getByRole("button", { name: "Delete" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page.getByText("No companies yet")).toBeVisible();
 
     await page.goto("/#/applications");
     await expect(page.getByRole("link", { name: "Platform Engineer" })).toBeVisible();
     await page.getByRole("link", { name: "Platform Engineer" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Platform Engineer");
     await expect(page.getByText("Northwind Labs").first()).toBeVisible();
   });
 

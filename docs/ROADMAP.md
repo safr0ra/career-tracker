@@ -90,9 +90,9 @@ Difficulty notes below describe technical scope—not calendar estimates.
 
 ---
 
-## Phase 5 — Companies & contacts ✅ (current)
+## Phase 5 — Companies & contacts ✅
 
-**Scope:** Company and Contact CRUD with application linking and schema v2 snapshot migration. Calendar remains Phase 5b / later.
+**Scope:** Company and Contact CRUD with application linking and schema v2 snapshot migration.
 
 | ID | Milestone | Stories |
 |----|-----------|---------|
@@ -104,33 +104,42 @@ Difficulty notes below describe technical scope—not calendar estimates.
 
 **Exit criteria:** Consistent company ↔ contact ↔ application graph; existing application data migrates without loss; deleting companies/contacts never deletes applications.
 
-### Phase 5b — Calendar (next)
+---
+
+## Phase 6 — Calendar, events & follow-ups ✅ (current)
+
+**Scope:** Calendar views, event CRUD, follow-up synchronization, dashboard schedule widgets, manual `.ics` export. Schema v3.
 
 | ID | Milestone | Stories |
 |----|-----------|---------|
-| M5b.1 | Calendar month view + event CRUD | US-09, US-10 |
-| M5b.2 | Wire events into Dashboard | US-06 complete |
-| M5b.3 | E2E calendar | |
+| M6.1 | Month / week / agenda views + navigation + type filters | US-10 |
+| M6.2 | Event CRUD, completion, colors, related entity links | US-09 |
+| M6.3 | Sync application/contact follow-ups & deadlines; preserve completed history | Follow-ups |
+| M6.4 | Dashboard today / interviews / deadlines / overdue / completed | US-06 |
+| M6.5 | Per-event `.ics` export (manual import only) | |
+| M6.6 | Unit + Playwright calendar coverage | |
+
+**Exit criteria:** Calendar reflects stored events and synced follow-ups; overdue and completed states are correct; `.ics` download works without claiming live sync.
 
 ---
 
-## Phase 6 — Analytics, import/export, polish
+## Phase 7 — Analytics, import/export, polish
 
 | ID | Milestone | Stories |
 |----|-----------|---------|
-| M6.1 | Analytics with Chart.js + text alternative | US-11 |
-| M6.2 | JSON export/import (replace & merge) | US-13 |
-| M6.3 | CSV export | US-14 |
-| M6.4 | Demo data load/clear | US-15 |
-| M6.5 | Reset data + quota messaging | US-16 |
-| M6.6 | Visual polish, a11y pass, performance smoke | NFR |
-| M6.7 | GitHub Pages deploy docs + Actions for Playwright | |
+| M7.1 | Analytics with Chart.js + text alternative | US-11 |
+| M7.2 | JSON export/import (replace & merge) | US-13 |
+| M7.3 | CSV export | US-14 |
+| M7.4 | Demo data load/clear | US-15 |
+| M7.5 | Reset data + quota messaging | US-16 |
+| M7.6 | Visual polish, a11y pass, performance smoke | NFR |
+| M7.7 | GitHub Pages deploy docs + Actions for Playwright | |
 
 **Exit criteria:** MVP feature-complete per Requirements success criteria; privacy docs still accurate.
 
 ---
 
-## Phase 7 — Hardening & portfolio presentation (optional)
+## Phase 8 — Hardening & portfolio presentation (optional)
 
 - Expanded Playwright across Firefox/WebKit
 - ADR folder for bundler/DnD decisions
@@ -140,7 +149,7 @@ Difficulty notes below describe technical scope—not calendar estimates.
 
 ---
 
-## Phase 8 — Future backend readiness (post-MVP)
+## Phase 9 — Future backend readiness (post-MVP)
 
 Not required for portfolio MVP. Technical direction:
 

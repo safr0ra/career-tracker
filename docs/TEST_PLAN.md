@@ -74,7 +74,7 @@ Suggested files under `tests/e2e/`:
 | `applications.spec.js` | Create, persist, search, edit, delete, validation (Phase 3) |
 | `kanban.spec.js` | Empty board, accessible move, persist/sync, search/filters, pointer drag (Phase 4) |
 | `companies-contacts.spec.js` | Company/contact CRUD, duplicate detection, linking, migration, unlink-on-delete (Phase 5) |
-| `calendar.spec.js` | Create interview; appears on day and dashboard |
+| `calendar.spec.js` | Event CRUD, views, validation, follow-up sync, dashboard overdue (Phase 6) |
 | `analytics.spec.js` | Charts render with seeded data; empty state without |
 | `settings-theme.spec.js` | Theme toggle persists after reload |
 | `import-export.spec.js` | JSON round-trip; reject invalid JSON; CSV download |
@@ -83,7 +83,8 @@ Suggested files under `tests/e2e/`:
 
 Unit coverage:
 - `tests/unit/domain.test.js` — application entities, validators, selectors, Kanban helpers
-- `tests/unit/companies-contacts.test.js` — company/contact entities, repos, duplicate detection, referential unlink, schema v2 migration
+- `tests/unit/companies-contacts.test.js` — company/contact entities, repos, duplicate detection, referential unlink, schema migration
+- `tests/unit/calendar-events.test.js` — event validation, selectors, ICS, follow-up sync, schema v3
 
 ### Example acceptance mapping
 

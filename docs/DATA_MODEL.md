@@ -2,7 +2,7 @@
 
 **Product:** Career Tracker  
 **Persistence:** LocalStorage (JSON arrays)  
-**Schema version:** `2` (companies/contacts entities + snapshot migration)
+**Schema version:** `3` (calendar events + follow-up sync)
 
 ---
 
@@ -68,8 +68,11 @@ All primary keys are opaque string IDs (UUID v4 recommended).
 | Value | Label |
 |-------|-------|
 | `interview` | Interview |
-| `deadline` | Deadline |
 | `follow_up` | Follow-up |
+| `deadline` | Deadline |
+| `technical_test` | Technical Test |
+| `meeting` | Meeting |
+| `reminder` | Reminder |
 | `other` | Other |
 
 ### 2.5 ThemePreference
@@ -88,7 +91,7 @@ All primary keys are opaque string IDs (UUID v4 recommended).
 
 ```ts
 type Meta = {
-  schemaVersion: number;      // currently 2
+  schemaVersion: number;      // currently 3
   theme: ThemePreference;
   demoDataLoaded: boolean;
   createdAt: string;          // ISO-8601
@@ -187,18 +190,25 @@ type CalendarEvent = {
   id: string;
   title: string;              // required 1–160
   type: EventType;
-  startsAt: string;           // ISO-8601 required
+  startsAt: string;           // local YYYY-MM-DD or YYYY-MM-DDTHH:mm
   endsAt?: string | null;     // ≥ startsAt if set
   allDay?: boolean;
   applicationId?: string | null;
+  companyId?: string | null;
   contactId?: string | null;
-  location?: string;
-  notes?: string;
+  location?: string;          // place or http(s) meeting URL
+  notes?: string;             // description
+  completed?: boolean;
+  completedAt?: string | null;
+  sourceKey?: string | null;  // e.g. application:<id>:follow_up for auto sync
+  isAuto?: boolean;           // true when generated from follow-up/deadline fields
   isDemo?: boolean;
   createdAt: string;
   updatedAt: string;
 };
 ```
+
+Schema **v3** syncs open auto events from `application.followUpAt` / `deadlineAt` and `contact.nextFollowUpAt`. Completing an auto event preserves it; a new open event is created if the source date changes later.
 
 ---
 
@@ -308,4 +318,4 @@ Selectors for analytics:
 3. Persist upgraded collections + new version atomically when possible (single write batch).
 4. On failure, keep prior data and surface recovery options.
 
-Version **1** shipped with Phase 2–4. Version **2** (Phase 5) runs `migrateSnapshotsToEntities` once on bootstrap.
+Version **1** shipped with Phase 2–4. Version **2** (Phase 5) runs `migrateSnapshotsToEntities`. Version **3** (Phase 6) runs follow-up/deadline calendar sync.

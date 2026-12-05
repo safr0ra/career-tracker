@@ -788,6 +788,202 @@ body.is-kanban-dragging .kanban {
   }
 }
 
+.calendar__day-events {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.25rem;
+}
+
+.calendar__more {
+  font-size: 0.65rem;
+  color: var(--color-text-muted);
+  margin-top: 0.15rem;
+}
+
+.event-pill {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.1rem 0.3rem;
+  font-size: 0.65rem;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-text);
+  background: var(--color-bg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-pill.is-completed {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.event-pill.is-overdue {
+  outline: 1px solid var(--color-danger);
+}
+
+.event-pill--interview,
+.event-chip--interview {
+  background: var(--color-status-interview-bg);
+  color: var(--color-status-interview-fg);
+}
+
+.event-pill--follow_up,
+.event-chip--follow_up {
+  background: var(--color-info-muted);
+  color: var(--color-info);
+}
+
+.event-pill--deadline,
+.event-chip--deadline {
+  background: var(--color-danger-muted);
+  color: var(--color-danger);
+}
+
+.event-pill--technical_test,
+.event-chip--technical_test {
+  background: var(--color-status-in-review-bg);
+  color: var(--color-status-in-review-fg);
+}
+
+.event-pill--meeting,
+.event-chip--meeting {
+  background: var(--color-status-applied-bg);
+  color: var(--color-status-applied-fg);
+}
+
+.event-pill--reminder,
+.event-chip--reminder {
+  background: var(--color-warning-muted);
+  color: var(--color-warning);
+}
+
+.event-pill--other,
+.event-chip--other {
+  background: var(--color-bg-muted);
+  color: var(--color-text-muted);
+}
+
+.event-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-muted);
+}
+
+.segmented__btn {
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segmented__btn.is-active {
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.week-grid {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .week-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+.week-day {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  min-height: 8rem;
+}
+
+.week-day.is-today {
+  border-color: var(--color-primary);
+}
+
+.week-day.is-selected {
+  outline: 2px solid var(--color-focus);
+}
+
+.week-day__header {
+  width: 100%;
+  border: none;
+  background: var(--color-bg-muted);
+  padding: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.week-day__body {
+  display: grid;
+  gap: 0.25rem;
+  padding: var(--space-2);
+}
+
+.agenda-list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.agenda-group__title {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  margin-bottom: var(--space-2);
+}
+
+.event-detail__row,
+.event-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
 /* Modal */
 
 .modal-root[hidden] {

@@ -14,8 +14,19 @@ export const COMMUNICATION_METHODS = [
   { id: "other", label: "Other" },
 ];
 
+export const EVENT_TYPES = [
+  { id: "interview", label: "Interview", color: "interview" },
+  { id: "follow_up", label: "Follow-up", color: "follow_up" },
+  { id: "deadline", label: "Deadline", color: "deadline" },
+  { id: "technical_test", label: "Technical Test", color: "technical_test" },
+  { id: "meeting", label: "Meeting", color: "meeting" },
+  { id: "reminder", label: "Reminder", color: "reminder" },
+  { id: "other", label: "Other", color: "other" },
+];
+
 export const COMPANY_SIZE_IDS = new Set(COMPANY_SIZES.map((s) => s.id));
 export const COMMUNICATION_METHOD_IDS = new Set(COMMUNICATION_METHODS.map((s) => s.id));
+export const EVENT_TYPE_IDS = new Set(EVENT_TYPES.map((s) => s.id));
 
 export function companySizeLabel(id) {
   return COMPANY_SIZES.find((s) => s.id === id)?.label ?? id;
@@ -23,6 +34,10 @@ export function companySizeLabel(id) {
 
 export function communicationMethodLabel(id) {
   return COMMUNICATION_METHODS.find((s) => s.id === id)?.label ?? id;
+}
+
+export function eventTypeLabel(id) {
+  return EVENT_TYPES.find((s) => s.id === id)?.label ?? id;
 }
 
 export function normalizeCompanyName(name) {

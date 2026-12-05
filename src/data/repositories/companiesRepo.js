@@ -125,6 +125,13 @@ export function createCompaniesRepo(adapter) {
         }
       }
 
+      try {
+        const { createEventsRepo } = await import("./eventsRepo.js");
+        await createEventsRepo(adapter).unlinkCompany(id);
+      } catch {
+        /* optional */
+      }
+
       await writeAll(
         adapter,
         list.filter((item) => item.id !== id),

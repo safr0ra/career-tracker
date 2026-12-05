@@ -27,6 +27,17 @@ function validationError(errors) {
   throw error;
 }
 
+function queueFollowUpSync(adapter) {
+  Promise.resolve()
+    .then(async () => {
+      const { syncFollowUpEvents } = await import("../sync/followUpSync.js");
+      await syncFollowUpEvents(adapter);
+    })
+    .catch(() => {
+      /* sync best-effort */
+    });
+}
+
 export function createContactsRepo(adapter) {
   return {
     async list() {
@@ -49,6 +60,7 @@ export function createContactsRepo(adapter) {
       list.push(entity);
       await writeAll(adapter, list);
       emit("app:data-changed", { entity: "contacts", action: "create", id: entity.id });
+      queueFollowUpSync(adapter);
       return entity;
     },
 
@@ -68,6 +80,7 @@ export function createContactsRepo(adapter) {
       list[index] = entity;
       await writeAll(adapter, list);
       emit("app:data-changed", { entity: "contacts", action: "update", id });
+      queueFollowUpSync(adapter);
       return entity;
     },
 
@@ -113,6 +126,13 @@ export function createContactsRepo(adapter) {
             contactEmail: app.contactEmail || contact?.email || "",
           });
         }
+      }
+
+      try {
+        const { createEventsRepo } = await import("./eventsRepo.js");
+        await createEventsRepo(adapter).unlinkContact(id);
+      } catch {
+        /* optional */
       }
 
       await writeAll(
