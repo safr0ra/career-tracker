@@ -107,6 +107,7 @@ career-tracker/
 │   │   ├── selectors.js         # list filters / sorts
 │   │   ├── milestones.js        # status history + milestone stamps
 │   │   ├── analytics.js         # shared KPI + chart series
+│   │   ├── preferences.js       # date/week/sort/calendar defaults
 │   │   └── eventSelectors.js
 │   ├── data/
 │   │   ├── repositories/
@@ -118,12 +119,13 @@ career-tracker/
 │   │   │   ├── adapter.js       # interface
 │   │   │   ├── localStorageAdapter.js
 │   │   │   └── migrate.js       # schemaVersion upgrades (v4 analytics)
-│   │   ├── importExport.js
-│   │   └── demoData.js          # fictional seed only
+│   │   ├── importExport.js      # JSON backup + CSV import/export
+│   │   ├── demoData.js          # fictional seed only (isDemo)
+│   │   └── sync/
 │   ├── lib/
 │   │   ├── dom.js               # safe helpers
 │   │   ├── dates.js
-│   │   ├── csv.js
+│   │   ├── csv.js               # RFC4180 + formula injection guard
 │   │   ├── id.js
 │   │   └── chartLoader.js       # lazy Chart.js ESM CDN pin
 │   └── vendor/                  # optional vendored Chart.js / Lucide

@@ -3,6 +3,7 @@ import { createCompany, createContact, createApplication } from "../../domain/en
 import { normalizeCompanyName } from "../../domain/enums.js";
 import { syncFollowUpEvents } from "../sync/followUpSync.js";
 import { migrateApplicationAnalyticsFields } from "../../domain/milestones.js";
+import { defaultPreferences, normalizePreferences } from "../../domain/preferences.js";
 
 export const CURRENT_SCHEMA_VERSION = 4;
 
@@ -15,6 +16,7 @@ function defaultMeta() {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     theme: "system",
     demoDataLoaded: false,
+    preferences: defaultPreferences(),
     createdAt: now,
     updatedAt: now,
   };
@@ -168,10 +170,17 @@ export async function bootstrapStorage(adapter = createLocalStorageAdapter()) {
     migrated = true;
   }
 
+  const normalizedPrefs = normalizePreferences(meta.preferences || {});
+  if (JSON.stringify(meta.preferences || {}) !== JSON.stringify(normalizedPrefs)) {
+    meta.preferences = normalizedPrefs;
+    migrated = true;
+  }
+
   if (migrated || meta.schemaVersion !== CURRENT_SCHEMA_VERSION) {
     meta = {
       ...defaultMeta(),
       ...meta,
+      preferences: normalizePreferences(meta.preferences || {}),
       schemaVersion: CURRENT_SCHEMA_VERSION,
       updatedAt: new Date().toISOString(),
     };

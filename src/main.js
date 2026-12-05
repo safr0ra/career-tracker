@@ -1,5 +1,6 @@
 import { bootstrapStorage } from "./data/storage/migrate.js";
 import { initTheme } from "./app/theme.js";
+import { initPreferences } from "./app/preferencesStore.js";
 import { createRouter } from "./app/router.js";
 import { initShell, updateActiveNav, updatePageHeader, getOutlet, setPageTitle } from "./app/shell.js";
 import { createApplicationsRepo } from "./data/repositories/applicationsRepo.js";
@@ -224,6 +225,7 @@ async function boot() {
 
   const { adapter, meta } = await bootstrapStorage();
   await initTheme(adapter, meta);
+  await initPreferences(adapter, meta);
 
   const router = createRouter(routes, {
     onChange: async (route, params) => {

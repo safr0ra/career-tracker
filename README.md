@@ -24,7 +24,7 @@ Career Tracker is a privacy-first, client-side productivity dashboard. All appli
 | **Contacts** | Recruiters and hiring managers with notes and relationship tracking |
 | **Calendar** | Interview and deadline scheduling with month/week views |
 | **Analytics** | Charts and metrics for conversion rates, activity over time, and status distribution |
-| **Settings** | Theme, demo data, JSON import/export, CSV export, and data reset |
+| **Settings** | Theme & preferences, CSV import/export, JSON backup/restore, demo mode, privacy & reset |
 
 ### Application statuses
 
@@ -55,9 +55,9 @@ Wishlist → Applied → In Review → Interview → Offer · Rejected · Withdr
 
 ## Project status
 
-**Phase 7 — Analytics and statistics** (current)
+**Phase 8 — Import, export, backup, settings & demonstration mode** (current)
 
-Applications, Kanban, Companies, Contacts, and Calendar remain fully functional. Analytics now provides KPIs and Chart.js visualizations from real LocalStorage data, with filters, milestone-aware conversion rates, print-friendly reports, and shared calculations synced to the Dashboard. Import/export and demo-data polish remain for later phases. See the [roadmap](docs/ROADMAP.md).
+Applications through Analytics remain fully functional. Settings now supports CSV import/export (formula-safe), JSON backup with merge/replace, fictional demonstration mode isolated via `isDemo`, preference persistence (theme, date format, week start, defaults), and privacy/storage summaries. See the [roadmap](docs/ROADMAP.md).
 
 ## Getting started
 
