@@ -140,18 +140,18 @@ Remaining import/export, demo data, and Pages polish move to Phase 8.
 
 ---
 
-## Phase 8 — Import/export, demo data & polish
+## Phase 8 — Import, export, backup, settings & demonstration mode ✅
 
 | ID | Milestone | Stories |
 |----|-----------|---------|
-| M8.1 | JSON export/import (replace & merge) | US-13 |
-| M8.2 | CSV export | US-14 |
-| M8.3 | Demo data load/clear | US-15 |
-| M8.4 | Reset data + quota messaging | US-16 |
-| M8.5 | Visual polish, a11y pass, performance smoke | NFR |
-| M8.6 | GitHub Pages deploy docs + Actions for Playwright | |
+| M8.1 | JSON backup/restore (merge & replace + auto-backup) | US-13 |
+| M8.2 | CSV export (apps/companies/contacts/events/analytics) + formula-safe escaping | US-14 |
+| M8.3 | CSV application import (template, mapping, preview, duplicates) | US-14 |
+| M8.4 | Demonstration mode (`isDemo` isolation, clear without touching personal data) | US-15 |
+| M8.5 | Preferences (theme, date format, week start, defaults) + privacy/storage UI | US-12, US-16 |
+| M8.6 | Unit + Playwright coverage for import/export/demo | |
 
-**Exit criteria:** MVP feature-complete per Requirements success criteria; privacy docs still accurate.
+**Exit criteria:** Backups round-trip safely; corrupt files rejected; demo data never mixes into personal deletes incorrectly; Settings explains LocalStorage limits.
 
 ---
 

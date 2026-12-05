@@ -32,8 +32,14 @@ import {
 } from "../../lib/dates.js";
 import { downloadEventIcs } from "../../lib/ics.js";
 import { on } from "../../app/events.js";
+import { getPreferences } from "../../app/preferencesStore.js";
+import { weekStartNumber } from "../../domain/preferences.js";
 
-const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function weekdayLabels(weekStartsOn) {
+  const monFirst = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const sunFirst = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  return weekStartsOn === 0 ? sunFirst : monFirst;
+}
 
 function handleError(err) {
   if (err instanceof StorageError) {
@@ -43,15 +49,12 @@ function handleError(err) {
   showToast(err.message || "Something went wrong.", { type: "error" });
 }
 
-function startOfMonthGrid(year, month) {
+function startOfMonthGrid(year, month, weekStartsOn = 1) {
   const first = new Date(year, month, 1);
-  const day = (first.getDay() + 6) % 7;
-  const start = new Date(year, month, 1 - day);
+  const start = startOfWeek(first, weekStartsOn);
   const cells = [];
   for (let i = 0; i < 42; i += 1) {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    cells.push(d);
+    cells.push(addDays(start, i));
   }
   return cells;
 }
@@ -259,10 +262,14 @@ export async function renderCalendar(ctx) {
     return;
   }
 
-  let view = "month"; // month | week | agenda
+  const prefs = getPreferences();
+  const weekStartsOn = weekStartNumber(prefs.firstDayOfWeek);
+  let view = ["month", "week", "agenda"].includes(prefs.defaultCalendarView)
+    ? prefs.defaultCalendarView
+    : "month";
   let cursor = new Date();
   cursor = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
-  let weekStart = startOfWeek(new Date());
+  let weekStart = startOfWeek(new Date(), weekStartsOn);
   let selected = new Date();
   let typeFilter = "";
 
@@ -415,8 +422,10 @@ export async function renderCalendar(ctx) {
       className: "calendar__grid",
       attrs: { role: "grid", "aria-label": "Month calendar" },
     });
-    DOW.forEach((d) => grid.append(el("div", { className: "calendar__dow", text: d })));
-    const cells = startOfMonthGrid(cursor.getFullYear(), cursor.getMonth());
+    weekdayLabels(weekStartsOn).forEach((d) =>
+      grid.append(el("div", { className: "calendar__dow", text: d })),
+    );
+    const cells = startOfMonthGrid(cursor.getFullYear(), cursor.getMonth(), weekStartsOn);
     const today = new Date();
     const byDay = groupEventsByDateKey(filtered());
 
@@ -595,7 +604,7 @@ export async function renderCalendar(ctx) {
     const now = new Date();
     selected = now;
     cursor = new Date(now.getFullYear(), now.getMonth(), 1);
-    weekStart = startOfWeek(now);
+    weekStart = startOfWeek(now, weekStartsOn);
     paint();
   }
 

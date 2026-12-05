@@ -26,9 +26,14 @@ export function addDays(date, days) {
   return next;
 }
 
-export function startOfWeek(date) {
+/**
+ * @param {Date} date
+ * @param {0|1} [weekStartsOn=1] 0 = Sunday, 1 = Monday
+ */
+export function startOfWeek(date, weekStartsOn = 1) {
   const d = startOfDay(date);
-  const day = (d.getDay() + 6) % 7; // Monday = 0
+  const start = weekStartsOn === 0 ? 0 : 1;
+  const day = (d.getDay() - start + 7) % 7;
   return addDays(d, -day);
 }
 

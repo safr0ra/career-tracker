@@ -183,18 +183,20 @@
 
 **Acceptance criteria**
 
-- Export downloads a valid `ExportDocument` with `schemaVersion`.
-- Import validates schema; on failure, no partial corrupt write.
-- User chooses replace vs merge when both are offered; destructive replace confirms.
+- Export downloads a JSON document with `app`, `schemaVersion`, `exportedAt`, meta/preferences, and all collections.
+- Import validates structure; corrupt or incompatible files are rejected without writing.
+- Merge upserts by id (newer `updatedAt` wins); Replace clears collections after downloading an automatic backup.
+- Preview summarizes incoming counts and id collisions before confirm.
 
-#### US-14 CSV export
+#### US-14 CSV import & export
 
-**As** Jordan, **I want** CSV export of applications **so that** I can analyze them in a spreadsheet.
+**As** Jordan, **I want** CSV import and export **so that** I can move data through spreadsheets.
 
 **Acceptance criteria**
 
-- CSV opens in common spreadsheet tools with correct escaping.
-- Columns match the data-model specification.
+- Export applications (all or filtered), companies, contacts, events, and analytics summaries with RFC 4180 escaping and formula-injection protection.
+- Import applications via template, column mapping, preview, row errors, and duplicate skip (no silent overwrite).
+- UTF-8 with BOM for Excel / Google Sheets compatibility.
 
 #### US-15 Demo data
 

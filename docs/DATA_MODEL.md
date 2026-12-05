@@ -94,6 +94,13 @@ type Meta = {
   schemaVersion: number;      // currently 4
   theme: ThemePreference;
   demoDataLoaded: boolean;
+  preferences: {
+    dateFormat: "iso" | "dmy" | "mdy";
+    firstDayOfWeek: "monday" | "sunday";
+    defaultApplicationStatus: ApplicationStatus;
+    defaultSort: string;          // e.g. "updatedAt:desc"
+    defaultCalendarView: "month" | "week" | "agenda";
+  };
   createdAt: string;          // ISO-8601
   updatedAt: string;          // ISO-8601
 };
@@ -288,14 +295,16 @@ Reject if `app !== "career-tracker"` or unsupported `schemaVersion` without migr
 
 ---
 
-## 7. CSV export (applications)
+## 7. CSV import / export
 
-Suggested columns:
+Application export columns:
 
-`id, title, company, status, type, priority, location, workMode, salaryMin, salaryMax, currency, sourceUrl, appliedAt, deadlineAt, tags, notes, createdAt, updatedAt`
+`id, title, company, status, type, priority, country, location, workMode, salaryMin, salaryMax, currency, sourceUrl, appliedAt, deadlineAt, followUpAt, contactEmail, tags, notes, createdAt, updatedAt`
 
-- Escape per RFC 4180.
-- Contacts/companies may have separate CSV exports in a later iteration.
+- Escape per RFC 4180; UTF-8 with BOM for Excel.
+- Prefix values starting with `=`, `+`, `-`, `@` with `'` to block spreadsheet formula injection.
+- CSV **import** supports template download, column mapping, preview, row errors, and duplicate skip (by id or title+company+appliedAt). Existing rows are never silently overwritten.
+- Separate CSV exports exist for companies, contacts, calendar events, and analytics KPI summaries.
 
 ---
 

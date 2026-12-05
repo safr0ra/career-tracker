@@ -21,6 +21,10 @@ import { companyDisplayName, contactDisplayName } from "../../domain/entities.js
 import { filterAndSortApplications, formatDisplayDate } from "../../domain/selectors.js";
 import { openQuickFollowUp } from "../calendar/index.js";
 import { toDateKey } from "../../lib/dates.js";
+import { getPreferences } from "../../app/preferencesStore.js";
+import { parseSortPreset } from "../../domain/preferences.js";
+import { downloadCsv } from "../../lib/csv.js";
+import { exportApplicationsCsv } from "../../data/importExport.js";
 
 function getRepo(adapter) {
   return createApplicationsRepo(adapter);
@@ -112,7 +116,11 @@ export async function openApplicationEditor({
     createCompaniesRepo(adapter).list(),
     createContactsRepo(adapter).list(),
   ]);
-  const form = createApplicationForm(application || {}, { companies, contacts });
+  const prefs = getPreferences();
+  const form = createApplicationForm(
+    application || { status: prefs.defaultApplicationStatus },
+    { companies, contacts },
+  );
 
   openModal({
     title: isEdit ? "Edit application" : "Add application",
@@ -183,14 +191,15 @@ function statusBadge(status) {
 let listQuery = createDefaultQuery();
 
 function createDefaultQuery() {
+  const { sort, direction } = parseSortPreset(getPreferences().defaultSort);
   return {
     search: "",
     status: "",
     priority: "",
     country: "",
     workMode: "",
-    sort: "updatedAt",
-    direction: "desc",
+    sort,
+    direction,
   };
 }
 
@@ -204,6 +213,7 @@ export async function renderApplications(ctx) {
 
   clear(outlet);
   const repo = getRepo(adapter);
+  listQuery = { ...listQuery, ...parseSortPreset(getPreferences().defaultSort) };
 
   let applications = [];
   let companiesById = {};
@@ -436,7 +446,7 @@ export async function renderApplications(ctx) {
     priorityFilter.value = "";
     workModeFilter.value = "";
     countryFilter.value = "";
-    sortSelect.value = "updatedAt:desc";
+    sortSelect.value = `${listQuery.sort}:${listQuery.direction}`;
     paintTable();
   }
 
@@ -721,6 +731,34 @@ function filterSelect(ariaLabel, options, value) {
 
 export function renderApplicationsActions(container, { adapter, navigate }) {
   container.append(
+    el(
+      "button",
+      {
+        className: "btn btn--secondary",
+        attrs: { type: "button", title: "Export the currently filtered applications as CSV" },
+        events: {
+          click: async () => {
+            try {
+              const apps = await getRepo(adapter).list();
+              const companies = await createCompaniesRepo(adapter).list();
+              const companiesById = Object.fromEntries(companies.map((c) => [c.id, c]));
+              const filtered = filterAndSortApplications(apps, listQuery);
+              downloadCsv(
+                `career-tracker-applications-${toDateKey(new Date())}.csv`,
+                exportApplicationsCsv(filtered, companiesById),
+              );
+              showToast(
+                `Exported ${filtered.length} application${filtered.length === 1 ? "" : "s"} (current filters).`,
+                { type: "success" },
+              );
+            } catch (err) {
+              handleStorageError(err);
+            }
+          },
+        },
+      },
+      [icon("download", { className: "icon icon--sm" }), "Export CSV"],
+    ),
     el(
       "button",
       {
