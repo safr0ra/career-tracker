@@ -55,9 +55,9 @@ Wishlist → Applied → In Review → Interview → Offer · Rejected · Withdr
 
 ## Project status
 
-**Phase 3 — Application CRUD & dashboard data** (current)
+**Phase 4 — Interactive Kanban board** (current)
 
-Create, view, edit, delete, duplicate, search, filter, and sort applications with LocalStorage persistence. Dashboard statistics reflect your stored data (or dashes when empty). Kanban DnD, Calendar events, and Analytics charts remain for later phases. See the [roadmap](docs/ROADMAP.md).
+Applications CRUD plus a drag-and-drop Kanban board (with accessible Move actions) that updates the same LocalStorage records. Dashboard and Applications stay in sync. Companies/Contacts, Calendar events, and Analytics charts remain for later phases. See the [roadmap](docs/ROADMAP.md).
 
 ## Getting started
 

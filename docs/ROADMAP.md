@@ -56,54 +56,72 @@ Difficulty notes below describe technical scope—not calendar estimates.
 
 ---
 
-## Phase 3 — Core application lifecycle ✅ (current)
+## Phase 3 — Core application lifecycle ✅
 
-**Scope:** Applications CRUD, list UX, search/filter/sort, Dashboard summaries from LocalStorage. Full Kanban drag-and-drop deferred (board shell remains from Phase 2).
+**Scope:** Applications CRUD, list UX, search/filter/sort, Dashboard summaries from LocalStorage. Full Kanban drag-and-drop deferred to Phase 4.
 
 | ID | Milestone | Stories |
 |----|-----------|---------|
 | M3.1 | Applications repository + forms + list + detail | US-01, US-02, US-04 |
 | M3.2 | Search, filter, sort, result counts | US-03 |
-| M3.3 | Kanban board + status moves | Deferred — status change available on detail/list; board DnD in a follow-up |
-| M3.4 | Dashboard counts & upcoming follow-ups | US-06 (calendar events still Phase 4) |
+| M3.3 | Kanban board + status moves | Deferred to Phase 4 |
+| M3.4 | Dashboard counts & upcoming follow-ups | US-06 (calendar events still later) |
 | M3.5 | Unit + Playwright application flows | validators, selectors, CRUD e2e |
 
 **Exit criteria:** Full application lifecycle with free-text company snapshot; data persists across reload.
 
 ---
 
-## Phase 4 — Companies, contacts, calendar
+## Phase 4 — Interactive Kanban board ✅ (current)
+
+**Scope:** Fully functional Kanban using the same applications repository (single source of truth).
+
+| ID | Milestone | Notes |
+|----|-----------|-------|
+| M4.1 | Seven status columns with live counts | Wishlist → Withdrawn |
+| M4.2 | Cards with company, role, dates, priority, work mode, follow-up | Overdue indicators |
+| M4.3 | Pointer drag-and-drop (mouse + touch) | Persists status + `updatedAt` |
+| M4.4 | Accessible Move to status | Keyboard / non-drag path |
+| M4.5 | Board search & filters | Priority, company, work mode |
+| M4.6 | Add to column + empty states + toasts | Syncs Applications & Dashboard |
+| M4.7 | Unit + Playwright Kanban coverage | Move, persist, filter, drag |
+
+**Exit criteria:** Status moves on the board update LocalStorage and are reflected in Applications/Dashboard after navigation/reload.
+
+---
+
+## Phase 5 — Companies, contacts, calendar
 
 | ID | Milestone | Stories |
 |----|-----------|---------|
-| M4.1 | Companies CRUD + detail relations | US-07 |
-| M4.2 | Contacts CRUD + linking | US-08 |
-| M4.3 | Calendar month view + event CRUD | US-09, US-10 |
-| M4.4 | Wire events into Dashboard | US-06 complete |
-| M4.5 | Referential integrity prompts | Data model §4 |
-| M4.6 | E2E companies/contacts/calendar | |
+| M5.1 | Companies CRUD + detail relations | US-07 |
+| M5.2 | Contacts CRUD + linking | US-08 |
+| M5.3 | Calendar month view + event CRUD | US-09, US-10 |
+| M5.4 | Wire events into Dashboard | US-06 complete |
+| M5.5 | Referential integrity prompts | Data model §4 |
+| M5.6 | E2E companies/contacts/calendar | |
 
 **Exit criteria:** Consistent graph of company ↔ contact ↔ application ↔ event.
 
 ---
 
-## Phase 5 — Analytics, import/export, polish
+## Phase 6 — Analytics, import/export, polish
 
 | ID | Milestone | Stories |
 |----|-----------|---------|
-| M5.1 | Analytics with Chart.js + text alternative | US-11 |
-| M5.2 | JSON export/import (replace & merge) | US-13 |
-| M5.3 | CSV export | US-14 |
-| M5.4 | Demo data load/clear | US-15 |
-| M5.5 | Reset data + quota messaging | US-16 |
-| M5.6 | Visual polish, a11y pass, performance smoke | NFR |
-| M5.7 | GitHub Pages deploy docs + Actions for Playwright | |
+| M6.1 | Analytics with Chart.js + text alternative | US-11 |
+| M6.2 | JSON export/import (replace & merge) | US-13 |
+| M6.3 | CSV export | US-14 |
+| M6.4 | Demo data load/clear | US-15 |
+| M6.5 | Reset data + quota messaging | US-16 |
+| M6.6 | Visual polish, a11y pass, performance smoke | NFR |
+| M6.7 | GitHub Pages deploy docs + Actions for Playwright | |
 
 **Exit criteria:** MVP feature-complete per Requirements success criteria; privacy docs still accurate.
 
 ---
 
-## Phase 6 — Hardening & portfolio presentation (optional)
+## Phase 7 — Hardening & portfolio presentation (optional)
 
 - Expanded Playwright across Firefox/WebKit
 - ADR folder for bundler/DnD decisions
@@ -113,7 +131,7 @@ Difficulty notes below describe technical scope—not calendar estimates.
 
 ---
 
-## Phase 7 — Future backend readiness (post-MVP)
+## Phase 8 — Future backend readiness (post-MVP)
 
 Not required for portfolio MVP. Technical direction:
 
@@ -131,11 +149,12 @@ No API keys in the static client for secret material; use proper auth flows if t
 ```
 Phase 1 Docs
     → Phase 2 Shell + Storage
-        → Phase 3 Applications + Kanban + Dashboard
-            → Phase 4 Companies + Contacts + Calendar
-                → Phase 5 Analytics + Import/Export + Demo + Deploy
-                    → Phase 6 Hardening
-                        → Phase 7 Backend (optional)
+        → Phase 3 Applications + Dashboard
+            → Phase 4 Interactive Kanban
+                → Phase 5 Companies + Contacts + Calendar
+                    → Phase 6 Analytics + Import/Export + Demo + Deploy
+                        → Phase 7 Hardening
+                            → Phase 8 Backend (optional)
 ```
 
 ---

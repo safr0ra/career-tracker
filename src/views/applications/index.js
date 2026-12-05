@@ -39,7 +39,13 @@ function handleStorageError(err) {
   showToast(err.message || "Something went wrong.", { type: "error" });
 }
 
-export function openApplicationEditor({ adapter, navigate, application = null, onSaved }) {
+export function openApplicationEditor({
+  adapter,
+  navigate,
+  application = null,
+  onSaved,
+  navigateOnCreate = true,
+}) {
   const repo = getRepo(adapter);
   const isEdit = Boolean(application?.id);
   const form = createApplicationForm(application || {});
@@ -59,7 +65,7 @@ export function openApplicationEditor({ adapter, navigate, application = null, o
           : await repo.create(values);
         showToast(isEdit ? "Application updated." : "Application created.", { type: "success" });
         onSaved?.(saved);
-        if (!isEdit && navigate) navigate(`/applications/${saved.id}`);
+        if (!isEdit && navigateOnCreate && navigate) navigate(`/applications/${saved.id}`);
         return true;
       } catch (err) {
         if (err.name === "ValidationError") {
@@ -73,7 +79,7 @@ export function openApplicationEditor({ adapter, navigate, application = null, o
   });
 }
 
-function confirmDelete({ application, adapter, onDeleted }) {
+export function confirmDelete({ application, adapter, onDeleted }) {
   openModal({
     title: "Delete application",
     body: `Delete “${application.title}” at ${companyDisplayName(application)} permanently? This cannot be undone.`,
