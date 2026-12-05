@@ -72,7 +72,7 @@ Difficulty notes below describe technical scope—not calendar estimates.
 
 ---
 
-## Phase 4 — Interactive Kanban board ✅ (current)
+## Phase 4 — Interactive Kanban board ✅
 
 **Scope:** Fully functional Kanban using the same applications repository (single source of truth).
 
@@ -90,18 +90,27 @@ Difficulty notes below describe technical scope—not calendar estimates.
 
 ---
 
-## Phase 5 — Companies, contacts, calendar
+## Phase 5 — Companies & contacts ✅ (current)
+
+**Scope:** Company and Contact CRUD with application linking and schema v2 snapshot migration. Calendar remains Phase 5b / later.
 
 | ID | Milestone | Stories |
 |----|-----------|---------|
-| M5.1 | Companies CRUD + detail relations | US-07 |
-| M5.2 | Contacts CRUD + linking | US-08 |
-| M5.3 | Calendar month view + event CRUD | US-09, US-10 |
-| M5.4 | Wire events into Dashboard | US-06 complete |
-| M5.5 | Referential integrity prompts | Data model §4 |
-| M5.6 | E2E companies/contacts/calendar | |
+| M5.1 | Companies CRUD + directory/detail + status stats | US-07 |
+| M5.2 | Contacts CRUD + history + follow-up indicators | US-08 |
+| M5.3 | Application form company/contact selectors + create-from-form | Relationships |
+| M5.4 | Schema v2 migration of snapshots; unlink-on-delete | Data model §4 |
+| M5.5 | Unit + Playwright companies/contacts coverage | |
 
-**Exit criteria:** Consistent graph of company ↔ contact ↔ application ↔ event.
+**Exit criteria:** Consistent company ↔ contact ↔ application graph; existing application data migrates without loss; deleting companies/contacts never deletes applications.
+
+### Phase 5b — Calendar (next)
+
+| ID | Milestone | Stories |
+|----|-----------|---------|
+| M5b.1 | Calendar month view + event CRUD | US-09, US-10 |
+| M5b.2 | Wire events into Dashboard | US-06 complete |
+| M5b.3 | E2E calendar | |
 
 ---
 

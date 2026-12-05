@@ -1,4 +1,5 @@
 import { STATUS_IDS, TYPE_IDS, PRIORITY_IDS, WORK_MODE_IDS } from "./statuses.js";
+import { COMPANY_SIZE_IDS, COMMUNICATION_METHOD_IDS } from "./enums.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -62,11 +63,11 @@ export function validateApplication(data) {
   }
 
   const company = String(data.companyNameSnapshot ?? data.companyName ?? "").trim();
-  if (!company) {
+  if (!company && !data.companyId) {
     errors.push({
       path: "companyNameSnapshot",
       code: "required",
-      message: "Company name is required.",
+      message: "Company is required.",
     });
   } else if (company.length > 120) {
     errors.push({
@@ -160,5 +161,118 @@ export function validateApplication(data) {
     });
   }
 
+  return { ok: errors.length === 0, errors };
+}
+
+export function validateCompany(data) {
+  /** @type {FieldError[]} */
+  const errors = [];
+  const name = String(data.name ?? "").trim();
+  if (!name) {
+    errors.push({ path: "name", code: "required", message: "Company name is required." });
+  } else if (name.length > 120) {
+    errors.push({ path: "name", code: "max", message: "Company name must be 120 characters or fewer." });
+  }
+
+  if (String(data.country ?? "").trim().length > 80) {
+    errors.push({ path: "country", code: "max", message: "Country must be 80 characters or fewer." });
+  }
+  if (String(data.city ?? "").trim().length > 120) {
+    errors.push({ path: "city", code: "max", message: "City must be 120 characters or fewer." });
+  }
+  if (String(data.industry ?? "").trim().length > 80) {
+    errors.push({ path: "industry", code: "max", message: "Industry must be 80 characters or fewer." });
+  }
+  if (data.size && !COMPANY_SIZE_IDS.has(data.size)) {
+    errors.push({ path: "size", code: "enum", message: "Select a valid company size." });
+  }
+  if (!isValidUrl(String(data.website ?? "").trim())) {
+    errors.push({ path: "website", code: "url", message: "Website must start with http:// or https://." });
+  }
+  if (!isValidUrl(String(data.linkedin ?? "").trim())) {
+    errors.push({ path: "linkedin", code: "url", message: "LinkedIn URL must start with http:// or https://." });
+  }
+  if (String(data.notes ?? "").length > 5000) {
+    errors.push({ path: "notes", code: "max", message: "Notes must be 5000 characters or fewer." });
+  }
+  return { ok: errors.length === 0, errors };
+}
+
+export function validateContact(data) {
+  /** @type {FieldError[]} */
+  const errors = [];
+  const firstName = String(data.firstName ?? "").trim();
+  const lastName = String(data.lastName ?? "").trim();
+  if (!firstName && !lastName) {
+    errors.push({ path: "firstName", code: "required", message: "First or last name is required." });
+  }
+  if (firstName.length > 80) {
+    errors.push({ path: "firstName", code: "max", message: "First name must be 80 characters or fewer." });
+  }
+  if (lastName.length > 80) {
+    errors.push({ path: "lastName", code: "max", message: "Last name must be 80 characters or fewer." });
+  }
+  if (String(data.jobTitle ?? "").trim().length > 120) {
+    errors.push({ path: "jobTitle", code: "max", message: "Job title must be 120 characters or fewer." });
+  }
+  if (!isValidEmail(String(data.email ?? "").trim())) {
+    errors.push({ path: "email", code: "email", message: "Enter a valid email address." });
+  }
+  if (String(data.phone ?? "").trim().length > 40) {
+    errors.push({ path: "phone", code: "max", message: "Phone must be 40 characters or fewer." });
+  }
+  if (!isValidUrl(String(data.linkedin ?? "").trim())) {
+    errors.push({ path: "linkedin", code: "url", message: "LinkedIn URL must start with http:// or https://." });
+  }
+  if (data.preferredMethod && !COMMUNICATION_METHOD_IDS.has(data.preferredMethod)) {
+    errors.push({ path: "preferredMethod", code: "enum", message: "Select a valid communication method." });
+  }
+  for (const [path, label] of [
+    ["lastContactAt", "Last contact date"],
+    ["nextFollowUpAt", "Next follow-up date"],
+  ]) {
+    if (data[path] && !isValidDate(String(data[path]))) {
+      errors.push({ path, code: "date", message: `${label} must be a valid date (YYYY-MM-DD).` });
+    }
+  }
+  if (String(data.notes ?? "").length > 5000) {
+    errors.push({ path: "notes", code: "max", message: "Notes must be 5000 characters or fewer." });
+  }
+  if (Array.isArray(data.communicationHistory)) {
+    data.communicationHistory.forEach((entry, index) => {
+      if (entry?.summary && String(entry.summary).length > 1000) {
+        errors.push({
+          path: `communicationHistory.${index}.summary`,
+          code: "max",
+          message: "History summary must be 1000 characters or fewer.",
+        });
+      }
+      if (entry?.method && !COMMUNICATION_METHOD_IDS.has(entry.method)) {
+        errors.push({
+          path: `communicationHistory.${index}.method`,
+          code: "enum",
+          message: "Invalid communication method in history.",
+        });
+      }
+    });
+  }
+  return { ok: errors.length === 0, errors };
+}
+
+export function validateCommunicationEntry(data) {
+  /** @type {FieldError[]} */
+  const errors = [];
+  const summary = String(data.summary ?? "").trim();
+  if (!summary) {
+    errors.push({ path: "summary", code: "required", message: "Summary is required." });
+  } else if (summary.length > 1000) {
+    errors.push({ path: "summary", code: "max", message: "Summary must be 1000 characters or fewer." });
+  }
+  if (!COMMUNICATION_METHOD_IDS.has(data.method)) {
+    errors.push({ path: "method", code: "enum", message: "Select a communication method." });
+  }
+  if (!isValidDate(String(data.date ?? ""))) {
+    errors.push({ path: "date", code: "date", message: "Date must be YYYY-MM-DD." });
+  }
   return { ok: errors.length === 0, errors };
 }

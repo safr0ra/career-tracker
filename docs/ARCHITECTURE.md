@@ -102,6 +102,7 @@ career-tracker/
 │   ├── domain/
 │   │   ├── entities.js          # typedefs / factories
 │   │   ├── statuses.js
+│   │   ├── enums.js             # company sizes, communication methods
 │   │   ├── validators.js
 │   │   └── selectors.js         # derived analytics, filters
 │   ├── data/

@@ -55,9 +55,9 @@ Wishlist → Applied → In Review → Interview → Offer · Rejected · Withdr
 
 ## Project status
 
-**Phase 4 — Interactive Kanban board** (current)
+**Phase 5 — Companies & contacts** (current)
 
-Applications CRUD plus a drag-and-drop Kanban board (with accessible Move actions) that updates the same LocalStorage records. Dashboard and Applications stay in sync. Companies/Contacts, Calendar events, and Analytics charts remain for later phases. See the [roadmap](docs/ROADMAP.md).
+Applications and Kanban remain fully functional. Companies and Contacts now support full CRUD, search/filter, detail views, communication history, duplicate company detection, and schema v2 migration that links existing application snapshots without data loss. Deleting a company or contact unlinks related applications instead of deleting them. Calendar events and Analytics charts remain for later phases. See the [roadmap](docs/ROADMAP.md).
 
 ## Getting started
 

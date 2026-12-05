@@ -5,14 +5,14 @@ import {
   PRIORITIES,
   WORK_MODES,
 } from "../domain/statuses.js";
-import { createApplication } from "../domain/entities.js";
+import { createApplication, contactDisplayName } from "../domain/entities.js";
 
 /**
- * Build an accessible application form.
+ * Build an accessible application form with company/contact linking.
  * @param {object} [initial]
- * @returns {{ root: HTMLElement, getValues: () => object, setErrors: (errors: Array<{path:string,message:string}>) => void, clearErrors: () => void }}
+ * @param {{ companies?: object[], contacts?: object[] }} [options]
  */
-export function createApplicationForm(initial = {}) {
+export function createApplicationForm(initial = {}, { companies = [], contacts = [] } = {}) {
   const data = createApplication(initial, { existing: initial.id ? initial : undefined });
 
   const errorBox = el("div", {
@@ -39,9 +39,7 @@ export function createApplicationForm(initial = {}) {
     return el("div", { className: "field", dataset: { field: id } }, [
       el("label", { className: "field__label", attrs: { for: id }, text: labelText }),
       control,
-      hint
-        ? el("div", { className: "field__hint", id: hintId, text: hint })
-        : null,
+      hint ? el("div", { className: "field__hint", id: hintId, text: hint }) : null,
       error,
     ]);
   }
@@ -75,11 +73,37 @@ export function createApplicationForm(initial = {}) {
     maxlength: "160",
     autocomplete: "organization-title",
   });
-  const company = input("companyNameSnapshot", "text", data.companyNameSnapshot, {
+
+  const initialCompanyMode =
+    data.companyId && companies.some((c) => c.id === data.companyId) ? data.companyId : "";
+
+  const companySelect = el(
+    "select",
+    { className: "select", id: "companyId", attrs: { name: "companyId", "aria-label": "Link to company" } },
+    [
+      el("option", {
+        text: "Create new company…",
+        attrs: { value: "", selected: !initialCompanyMode ? "true" : undefined },
+      }),
+      ...companies
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((c) =>
+          el("option", {
+            text: c.name,
+            attrs: { value: c.id, selected: c.id === initialCompanyMode ? "true" : undefined },
+          }),
+        ),
+    ],
+  );
+
+  const companyName = input("companyNameSnapshot", "text", data.companyNameSnapshot, {
     required: "true",
     maxlength: "120",
     autocomplete: "organization",
   });
+  const companyNameField = field("companyNameSnapshot", "Company *", companyName);
+
   const status = select("status", APPLICATION_STATUSES, data.status);
   const type = select("type", APPLICATION_TYPES, data.type);
   const priority = select("priority", PRIORITIES, data.priority);
@@ -107,32 +131,112 @@ export function createApplicationForm(initial = {}) {
     text: data.notes || "",
   });
 
-  const root = el("form", {
-    className: "app-form",
-    attrs: { novalidate: "true" },
-    events: {
-      submit: (event) => event.preventDefault(),
+  const contactChecksHost = el("div", {
+    className: "contact-picker",
+    attrs: { role: "group", "aria-label": "Linked contacts" },
+  });
+  const selectedContactIds = new Set(data.contactIds || []);
+
+  function paintContactPicker() {
+    clear(contactChecksHost);
+    const companyId = companySelect.value || null;
+    const available = contacts.filter((c) => {
+      if (!companyId) return !c.companyId || selectedContactIds.has(c.id);
+      return c.companyId === companyId || selectedContactIds.has(c.id);
+    });
+    if (!available.length) {
+      contactChecksHost.append(
+        el("p", {
+          className: "field__hint",
+          text: companyId
+            ? "No contacts for this company yet. Add them under Contacts."
+            : "Select or create a company to link contacts, or keep free-text contact fields below.",
+        }),
+      );
+      return;
+    }
+    available.forEach((contact) => {
+      const id = `contact-${contact.id}`;
+      const checkbox = el("input", {
+        attrs: {
+          type: "checkbox",
+          id,
+          value: contact.id,
+          checked: selectedContactIds.has(contact.id) ? "true" : undefined,
+        },
+      });
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) selectedContactIds.add(contact.id);
+        else selectedContactIds.delete(contact.id);
+      });
+      contactChecksHost.append(
+        el("label", { className: "contact-picker__item", attrs: { for: id } }, [
+          checkbox,
+          el("span", { text: contactDisplayName(contact) }),
+          contact.jobTitle
+            ? el("span", { className: "u-text-muted u-text-xs", text: ` · ${contact.jobTitle}` })
+            : null,
+        ]),
+      );
+    });
+  }
+
+  function syncCompanyMode() {
+    const linked = Boolean(companySelect.value);
+    companyNameField.hidden = linked;
+    if (linked) {
+      const company = companies.find((c) => c.id === companySelect.value);
+      if (company) {
+        companyName.value = company.name;
+        if (!country.value && company.country) country.value = company.country;
+        if (!location.value && company.city) location.value = company.city;
+      }
+    }
+    paintContactPicker();
+  }
+
+  companySelect.addEventListener("change", syncCompanyMode);
+
+  const root = el(
+    "form",
+    {
+      className: "app-form",
+      attrs: { novalidate: "true" },
+      events: { submit: (event) => event.preventDefault() },
     },
-  }, [
-    errorBox,
-    el("div", { className: "form-grid" }, [
-      field("title", "Position *", title),
-      field("companyNameSnapshot", "Company *", company),
-      field("status", "Status *", status),
-      field("type", "Employment type *", type),
-      field("priority", "Priority *", priority),
-      field("workMode", "Work mode", workMode),
-      field("country", "Country", country),
-      field("location", "Location / city", location),
-      field("appliedAt", "Application date", appliedAt),
-      field("followUpAt", "Follow-up date", followUpAt),
-      field("deadlineAt", "Deadline", deadlineAt),
-      field("sourceUrl", "Job listing URL", sourceUrl, "Must use http:// or https://"),
-      field("contactNameSnapshot", "Contact person", contactName),
-      field("contactEmail", "Contact email", contactEmail),
-    ]),
-    field("notes", "Notes", notes),
-  ]);
+    [
+      errorBox,
+      el("div", { className: "form-grid" }, [
+        field("title", "Position *", title),
+        field(
+          "companyId",
+          "Link to company",
+          companySelect,
+          "Choose an existing company or create a new one from the name field.",
+        ),
+        companyNameField,
+        field("status", "Status *", status),
+        field("type", "Employment type *", type),
+        field("priority", "Priority *", priority),
+        field("workMode", "Work mode", workMode),
+        field("country", "Country", country),
+        field("location", "Location / city", location),
+        field("appliedAt", "Application date", appliedAt),
+        field("followUpAt", "Follow-up date", followUpAt),
+        field("deadlineAt", "Deadline", deadlineAt),
+        field("sourceUrl", "Job listing URL", sourceUrl, "Must use http:// or https://"),
+        field("contactNameSnapshot", "Contact person", contactName),
+        field("contactEmail", "Contact email", contactEmail),
+      ]),
+      el("div", { className: "field" }, [
+        el("div", { className: "field__label", text: "Linked contacts" }),
+        contactChecksHost,
+      ]),
+      field("notes", "Notes", notes),
+    ],
+  );
+
+  syncCompanyMode();
 
   function clearErrors() {
     errorBox.hidden = true;
@@ -172,9 +276,16 @@ export function createApplicationForm(initial = {}) {
   }
 
   function getValues() {
+    const companyId = companySelect.value || null;
+    const linked = companies.find((c) => c.id === companyId);
+    const name = linked ? linked.name : companyName.value;
+    const contactIds = [...selectedContactIds];
+    const primaryContact = contacts.find((c) => contactIds.includes(c.id));
+
     return {
       title: title.value,
-      companyNameSnapshot: company.value,
+      companyId,
+      companyNameSnapshot: name,
       status: status.value,
       type: type.value,
       priority: priority.value,
@@ -185,13 +296,13 @@ export function createApplicationForm(initial = {}) {
       followUpAt: followUpAt.value || null,
       deadlineAt: deadlineAt.value || null,
       sourceUrl: sourceUrl.value,
-      contactNameSnapshot: contactName.value,
-      contactEmail: contactEmail.value,
+      contactIds,
+      contactNameSnapshot: contactName.value || (primaryContact ? contactDisplayName(primaryContact) : ""),
+      contactEmail: contactEmail.value || primaryContact?.email || "",
       notes: notes.value,
-      companyId: data.companyId ?? null,
-      contactIds: data.contactIds || [],
+      _createCompany: !companyId,
     };
   }
 
-  return { root, getValues, setErrors, clearErrors };
+  return { root, getValues, setErrors, clearErrors, companySelect };
 }

@@ -3,6 +3,9 @@ import { initTheme } from "./app/theme.js";
 import { createRouter } from "./app/router.js";
 import { initShell, updateActiveNav, updatePageHeader, getOutlet, setPageTitle } from "./app/shell.js";
 import { createApplicationsRepo } from "./data/repositories/applicationsRepo.js";
+import { createCompaniesRepo } from "./data/repositories/companiesRepo.js";
+import { createContactsRepo } from "./data/repositories/contactsRepo.js";
+import { contactDisplayName } from "./domain/entities.js";
 import { initToast } from "./components/toast.js";
 import { initModal } from "./components/modal.js";
 import { clear } from "./lib/dom.js";
@@ -81,6 +84,25 @@ const routes = [
     renderActions: renderCompaniesActions,
   },
   {
+    id: "company-detail",
+    path: "/companies/:id",
+    title: "Company",
+    eyebrow: "Network",
+    subtitle: "Company profile, applications, and contacts.",
+    nav: false,
+    resolveTitle: () => "Company",
+    render: async (ctx) => {
+      await renderCompanies(ctx);
+      try {
+        const company = await createCompaniesRepo(ctx.adapter).getById(ctx.params.id);
+        if (company) setPageTitle(company.name);
+      } catch {
+        /* detail view handles errors */
+      }
+    },
+    renderActions: renderCompaniesActions,
+  },
+  {
     id: "contacts",
     path: "/contacts",
     title: "Contacts",
@@ -89,6 +111,25 @@ const routes = [
     icon: "users",
     group: "network",
     render: renderContacts,
+    renderActions: renderContactsActions,
+  },
+  {
+    id: "contact-detail",
+    path: "/contacts/:id",
+    title: "Contact",
+    eyebrow: "Network",
+    subtitle: "Contact details and communication history.",
+    nav: false,
+    resolveTitle: () => "Contact",
+    render: async (ctx) => {
+      await renderContacts(ctx);
+      try {
+        const contact = await createContactsRepo(ctx.adapter).getById(ctx.params.id);
+        if (contact) setPageTitle(contactDisplayName(contact));
+      } catch {
+        /* detail view handles errors */
+      }
+    },
     renderActions: renderContactsActions,
   },
   {
@@ -186,7 +227,14 @@ async function boot() {
 
   const router = createRouter(routes, {
     onChange: async (route, params) => {
-      const navId = route.id === "application-detail" ? "applications" : route.id;
+      const navId =
+        route.id === "application-detail"
+          ? "applications"
+          : route.id === "company-detail"
+            ? "companies"
+            : route.id === "contact-detail"
+              ? "contacts"
+              : route.id;
       updateActiveNav(navId);
       updatePageHeader(route, params);
       const outlet = getOutlet();

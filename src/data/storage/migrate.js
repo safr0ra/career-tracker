@@ -1,6 +1,8 @@
 import { createLocalStorageAdapter } from "./localStorageAdapter.js";
+import { createCompany, createContact, createApplication } from "../../domain/entities.js";
+import { normalizeCompanyName } from "../../domain/enums.js";
 
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 const META_KEY = "meta";
 const COLLECTION_KEYS = ["applications", "companies", "contacts", "events"];
@@ -17,36 +19,112 @@ function defaultMeta() {
 }
 
 /**
+ * Link legacy application company/contact snapshots into Company/Contact entities.
+ * Idempotent: skips apps that already have companyId / contactIds.
+ */
+export async function migrateSnapshotsToEntities(adapter) {
+  let companies = (await adapter.get("companies")) || [];
+  let contacts = (await adapter.get("contacts")) || [];
+  let applications = (await adapter.get("applications")) || [];
+  if (!Array.isArray(companies) || !Array.isArray(contacts) || !Array.isArray(applications)) {
+    return { companiesCreated: 0, contactsCreated: 0, applicationsUpdated: 0 };
+  }
+
+  const byName = new Map(
+    companies.map((c) => [normalizeCompanyName(c.name), c]),
+  );
+
+  let companiesCreated = 0;
+  let contactsCreated = 0;
+  let applicationsUpdated = 0;
+  let dirtyCompanies = false;
+  let dirtyContacts = false;
+  let dirtyApps = false;
+
+  const nextApps = applications.map((app) => {
+    let changed = false;
+    let companyId = app.companyId || null;
+    const snapshot = String(app.companyNameSnapshot || "").trim();
+
+    if (!companyId && snapshot) {
+      const key = normalizeCompanyName(snapshot);
+      let company = byName.get(key);
+      if (!company) {
+        company = createCompany({
+          name: snapshot,
+          country: app.country || "",
+          city: app.location || "",
+        });
+        companies = [...companies, company];
+        byName.set(key, company);
+        companiesCreated += 1;
+        dirtyCompanies = true;
+      }
+      companyId = company.id;
+      changed = true;
+    }
+
+    let contactIds = Array.isArray(app.contactIds) ? [...app.contactIds] : [];
+    const contactName = String(app.contactNameSnapshot || "").trim();
+    const contactEmail = String(app.contactEmail || "").trim();
+    if (!contactIds.length && (contactName || contactEmail)) {
+      const existing = contacts.find((c) => {
+        const sameEmail = contactEmail && c.email && c.email.toLowerCase() === contactEmail.toLowerCase();
+        const sameName =
+          contactName &&
+          `${c.firstName || ""} ${c.lastName || ""}`.trim().toLowerCase() === contactName.toLowerCase();
+        const sameCompany = !companyId || c.companyId === companyId;
+        return sameCompany && (sameEmail || sameName);
+      });
+
+      let contact = existing;
+      if (!contact) {
+        contact = createContact({
+          name: contactName || contactEmail,
+          email: contactEmail,
+          companyId,
+        });
+        contacts = [...contacts, contact];
+        contactsCreated += 1;
+        dirtyContacts = true;
+      }
+      contactIds = [contact.id];
+      changed = true;
+    }
+
+    if (!changed) return app;
+    applicationsUpdated += 1;
+    dirtyApps = true;
+    return createApplication(
+      {
+        ...app,
+        companyId,
+        contactIds,
+        companyNameSnapshot: snapshot || app.companyNameSnapshot,
+      },
+      { existing: app },
+    );
+  });
+
+  if (dirtyCompanies) await adapter.set("companies", companies);
+  if (dirtyContacts) await adapter.set("contacts", contacts);
+  if (dirtyApps) await adapter.set("applications", nextApps);
+
+  return { companiesCreated, contactsCreated, applicationsUpdated };
+}
+
+/**
  * Ensures Meta exists and schemaVersion is current.
  * Never overwrites existing collection data on init — only creates missing keys.
- * @param {ReturnType<typeof createLocalStorageAdapter>} [adapter]
  */
 export async function bootstrapStorage(adapter = createLocalStorageAdapter()) {
   let meta = await adapter.get(META_KEY);
+  let migrated = false;
 
   if (!meta || typeof meta !== "object") {
     meta = defaultMeta();
     await adapter.set(META_KEY, meta);
-  } else {
-    let migrated = false;
-    if (typeof meta.schemaVersion !== "number" || meta.schemaVersion < 1) {
-      meta = {
-        ...defaultMeta(),
-        ...meta,
-        schemaVersion: CURRENT_SCHEMA_VERSION,
-        updatedAt: new Date().toISOString(),
-      };
-      migrated = true;
-    }
-
-    if (!["light", "dark", "system"].includes(meta.theme)) {
-      meta.theme = "system";
-      migrated = true;
-    }
-
-    if (migrated) {
-      await adapter.set(META_KEY, meta);
-    }
+    migrated = true;
   }
 
   for (const key of COLLECTION_KEYS) {
@@ -54,12 +132,39 @@ export async function bootstrapStorage(adapter = createLocalStorageAdapter()) {
     if (existing == null) {
       await adapter.set(key, []);
     } else if (!Array.isArray(existing)) {
-      // Leave corrupt data in place for recovery UX; callers can surface errors.
       console.warn(`[storage] Expected array for ${key}; left unchanged.`);
     }
   }
 
-  return { adapter, meta, migrated: false };
+  let version = typeof meta.schemaVersion === "number" ? meta.schemaVersion : 0;
+
+  if (version < 1) {
+    version = 1;
+    migrated = true;
+  }
+
+  if (version < 2) {
+    await migrateSnapshotsToEntities(adapter);
+    version = 2;
+    migrated = true;
+  }
+
+  if (!["light", "dark", "system"].includes(meta.theme)) {
+    meta.theme = "system";
+    migrated = true;
+  }
+
+  if (migrated || meta.schemaVersion !== CURRENT_SCHEMA_VERSION) {
+    meta = {
+      ...defaultMeta(),
+      ...meta,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      updatedAt: new Date().toISOString(),
+    };
+    await adapter.set(META_KEY, meta);
+  }
+
+  return { adapter, meta, migrated };
 }
 
 export async function saveMeta(adapter, patch) {
