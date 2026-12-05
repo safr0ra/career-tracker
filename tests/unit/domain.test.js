@@ -5,6 +5,8 @@ import {
   filterAndSortApplications,
   summarizeApplications,
   getUpcomingFollowUps,
+  isFollowUpOverdue,
+  groupApplicationsByStatus,
 } from "../../src/domain/selectors.js";
 
 function test(name, fn) {
@@ -130,6 +132,31 @@ test("duplicateApplication copies fields with new id", () => {
   assert.equal(copy.title, "Original (Copy)");
   assert.equal(copy.notes, "Keep me");
   assert.equal(copy.status, "applied");
+});
+
+test("filter supports company query for Kanban", () => {
+  const apps = [
+    createApplication({ title: "A", companyNameSnapshot: "Northwind Labs", status: "applied" }),
+    createApplication({ title: "B", companyNameSnapshot: "Pixel Co", status: "applied" }),
+  ];
+  const filtered = filterAndSortApplications(apps, { company: "pixel" });
+  assert.equal(filtered.length, 1);
+  assert.equal(filtered[0].title, "B");
+});
+
+test("isFollowUpOverdue and groupApplicationsByStatus", () => {
+  assert.equal(isFollowUpOverdue("2000-01-01"), true);
+  assert.equal(isFollowUpOverdue("2099-01-01"), false);
+  assert.equal(isFollowUpOverdue(""), false);
+
+  const apps = [
+    createApplication({ title: "A", companyNameSnapshot: "C", status: "interview" }),
+    createApplication({ title: "B", companyNameSnapshot: "C", status: "offer" }),
+  ];
+  const groups = groupApplicationsByStatus(apps);
+  assert.equal(groups.interview.length, 1);
+  assert.equal(groups.offer.length, 1);
+  assert.equal(groups.wishlist.length, 0);
 });
 
 console.log("\nDomain unit tests finished.");

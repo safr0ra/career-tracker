@@ -6,6 +6,7 @@ import { companyDisplayName } from "./entities.js";
  *   status?: string,
  *   priority?: string,
  *   country?: string,
+ *   company?: string,
  *   workMode?: string,
  *   sort?: 'appliedAt' | 'company' | 'updatedAt' | 'title',
  *   direction?: 'asc' | 'desc'
@@ -25,6 +26,9 @@ export function filterAndSortApplications(applications, query = {}) {
   const country = String(query.country || "")
     .trim()
     .toLowerCase();
+  const company = String(query.company || "")
+    .trim()
+    .toLowerCase();
   const workMode = query.workMode || "";
   const sort = query.sort || "updatedAt";
   const direction = query.direction === "asc" ? 1 : -1;
@@ -34,6 +38,7 @@ export function filterAndSortApplications(applications, query = {}) {
     if (priority && app.priority !== priority) return false;
     if (workMode && app.workMode !== workMode) return false;
     if (country && !String(app.country || "").toLowerCase().includes(country)) return false;
+    if (company && !companyDisplayName(app).toLowerCase().includes(company)) return false;
     if (search) {
       const haystack = [
         app.title,
@@ -144,4 +149,24 @@ export function formatDisplayDate(value) {
   const date = parseDateOnly(value) || new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
   return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+}
+
+/** True when followUpAt is a valid date strictly before today. */
+export function isFollowUpOverdue(followUpAt, now = new Date()) {
+  const date = parseDateOnly(followUpAt);
+  if (!date) return false;
+  return date < startOfDay(now);
+}
+
+export function groupApplicationsByStatus(applications) {
+  const groups = Object.fromEntries(
+    ["wishlist", "applied", "in_review", "interview", "offer", "rejected", "withdrawn"].map(
+      (id) => [id, []],
+    ),
+  );
+  for (const app of applications) {
+    if (groups[app.status]) groups[app.status].push(app);
+    else groups.wishlist.push(app);
+  }
+  return groups;
 }
