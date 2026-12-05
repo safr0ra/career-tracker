@@ -143,6 +143,50 @@ export function companyDisplayName(app, companiesById) {
   return app?.companyNameSnapshot?.trim() || "Unknown company";
 }
 
+/**
+ * Create a CalendarEvent entity.
+ * Datetimes are stored as local `YYYY-MM-DD` (all-day) or `YYYY-MM-DDTHH:mm`.
+ */
+export function createCalendarEvent(input = {}, { existing } = {}) {
+  const now = new Date().toISOString();
+  const base = existing || {};
+  const allDay = Boolean(input.allDay ?? base.allDay ?? false);
+  let startsAt = normalizeDate(input.startsAt ?? base.startsAt);
+  let endsAt = normalizeDate(input.endsAt ?? base.endsAt);
+
+  if (allDay) {
+    startsAt = startsAt ? String(startsAt).slice(0, 10) : null;
+    endsAt = endsAt ? String(endsAt).slice(0, 10) : startsAt;
+  }
+
+  return {
+    id: base.id || input.id || createId(),
+    title: String(input.title ?? base.title ?? "").trim(),
+    type: input.type ?? base.type ?? "other",
+    startsAt,
+    endsAt: endsAt || null,
+    allDay,
+    applicationId:
+      input.applicationId !== undefined ? input.applicationId || null : base.applicationId ?? null,
+    companyId: input.companyId !== undefined ? input.companyId || null : base.companyId ?? null,
+    contactId: input.contactId !== undefined ? input.contactId || null : base.contactId ?? null,
+    location: String(input.location ?? base.location ?? "").trim(),
+    notes: String(input.notes ?? input.description ?? base.notes ?? ""),
+    completed: Boolean(input.completed ?? base.completed ?? false),
+    completedAt: (() => {
+      const completed = Boolean(input.completed ?? base.completed ?? false);
+      if (!completed) return null;
+      if (input.completedAt !== undefined) return normalizeDate(input.completedAt) || now;
+      return base.completedAt || now;
+    })(),
+    sourceKey: input.sourceKey !== undefined ? input.sourceKey || null : base.sourceKey ?? null,
+    isAuto: Boolean(input.isAuto ?? base.isAuto ?? false),
+    isDemo: Boolean(input.isDemo ?? base.isDemo ?? false),
+    createdAt: base.createdAt || now,
+    updatedAt: now,
+  };
+}
+
 function normalizeNumber(value) {
   if (value === "" || value == null) return null;
   const n = Number(value);

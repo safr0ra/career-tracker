@@ -1,8 +1,9 @@
 import { createLocalStorageAdapter } from "./localStorageAdapter.js";
 import { createCompany, createContact, createApplication } from "../../domain/entities.js";
 import { normalizeCompanyName } from "../../domain/enums.js";
+import { syncFollowUpEvents } from "../sync/followUpSync.js";
 
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 const META_KEY = "meta";
 const COLLECTION_KEYS = ["applications", "companies", "contacts", "events"];
@@ -146,6 +147,12 @@ export async function bootstrapStorage(adapter = createLocalStorageAdapter()) {
   if (version < 2) {
     await migrateSnapshotsToEntities(adapter);
     version = 2;
+    migrated = true;
+  }
+
+  if (version < 3) {
+    await syncFollowUpEvents(adapter);
+    version = 3;
     migrated = true;
   }
 

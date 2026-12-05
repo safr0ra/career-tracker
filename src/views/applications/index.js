@@ -19,6 +19,8 @@ import {
 } from "../../domain/statuses.js";
 import { companyDisplayName, contactDisplayName } from "../../domain/entities.js";
 import { filterAndSortApplications, formatDisplayDate } from "../../domain/selectors.js";
+import { openQuickFollowUp } from "../calendar/index.js";
+import { toDateKey } from "../../lib/dates.js";
 
 function getRepo(adapter) {
   return createApplicationsRepo(adapter);
@@ -526,6 +528,27 @@ async function renderApplicationDetail(ctx) {
         attrs: { type: "button" },
         events: { click: () => navigate("/applications") },
         text: "Back",
+      },
+    ),
+    el(
+      "button",
+      {
+        className: "btn btn--secondary",
+        attrs: { type: "button" },
+        events: {
+          click: () =>
+            openQuickFollowUp({
+              adapter,
+              title: `Follow-up: ${app.title}`,
+              date: app.followUpAt || toDateKey(new Date()),
+              applicationId: app.id,
+              companyId: app.companyId || null,
+              onSaved: async () => {
+                await renderApplicationDetail({ ...ctx, params: { id: app.id } });
+              },
+            }),
+        },
+        text: "Schedule follow-up",
       },
     ),
     el(

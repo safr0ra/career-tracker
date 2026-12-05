@@ -270,7 +270,7 @@ await test("bootstrapStorage upgrades schema to v2", async () => {
   });
   const { meta } = await bootstrapStorage(adapter);
   assert.equal(meta.schemaVersion, CURRENT_SCHEMA_VERSION);
-  assert.equal(CURRENT_SCHEMA_VERSION, 2);
+  assert.ok(CURRENT_SCHEMA_VERSION >= 2);
   const companies = await adapter.get("companies");
   assert.equal(companies.length, 1);
   assert.equal(normalizeCompanyName(companies[0].name), "example co");

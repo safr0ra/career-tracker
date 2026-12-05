@@ -55,9 +55,9 @@ Wishlist → Applied → In Review → Interview → Offer · Rejected · Withdr
 
 ## Project status
 
-**Phase 5 — Companies & contacts** (current)
+**Phase 6 — Calendar, events & follow-ups** (current)
 
-Applications and Kanban remain fully functional. Companies and Contacts now support full CRUD, search/filter, detail views, communication history, duplicate company detection, and schema v2 migration that links existing application snapshots without data loss. Deleting a company or contact unlinks related applications instead of deleting them. Calendar events and Analytics charts remain for later phases. See the [roadmap](docs/ROADMAP.md).
+Applications, Kanban, Companies, and Contacts remain fully functional. Calendar now supports month, week, and agenda views with event CRUD, type filters, follow-up sync from applications/contacts, overdue/completion handling, dashboard widgets, and manual `.ics` export. Analytics charts and import/export polish remain for later phases. See the [roadmap](docs/ROADMAP.md).
 
 ## Getting started
 

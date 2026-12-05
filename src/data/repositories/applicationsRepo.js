@@ -21,6 +21,17 @@ async function writeAll(adapter, list) {
 /**
  * @param {import('../storage/localStorageAdapter.js').createLocalStorageAdapter extends Function ? any : never} adapter
  */
+function queueFollowUpSync(adapter) {
+  Promise.resolve()
+    .then(async () => {
+      const { syncFollowUpEvents } = await import("../sync/followUpSync.js");
+      await syncFollowUpEvents(adapter);
+    })
+    .catch(() => {
+      /* sync best-effort */
+    });
+}
+
 export function createApplicationsRepo(adapter) {
   return {
     async list() {
@@ -51,6 +62,7 @@ export function createApplicationsRepo(adapter) {
         throw err;
       }
       emit("app:data-changed", { entity: "applications", action: "create", id: entity.id });
+      queueFollowUpSync(adapter);
       return entity;
     },
 
@@ -78,16 +90,27 @@ export function createApplicationsRepo(adapter) {
       list[index] = entity;
       await writeAll(adapter, list);
       emit("app:data-changed", { entity: "applications", action: "update", id });
+      queueFollowUpSync(adapter);
       return entity;
     },
 
-    async remove(id) {
+    async remove(id, { eventsRepo } = {}) {
       const list = await readAll(adapter);
       const next = list.filter((item) => item.id !== id);
       if (next.length === list.length) {
         const error = new Error("Application not found");
         error.name = "NotFoundError";
         throw error;
+      }
+      if (eventsRepo) {
+        await eventsRepo.removeByApplicationId(id);
+      } else {
+        try {
+          const { createEventsRepo } = await import("./eventsRepo.js");
+          await createEventsRepo(adapter).removeByApplicationId(id);
+        } catch {
+          /* events module optional during early boot */
+        }
       }
       await writeAll(adapter, next);
       emit("app:data-changed", { entity: "applications", action: "remove", id });

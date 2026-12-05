@@ -1,8 +1,10 @@
 import { STATUS_IDS, TYPE_IDS, PRIORITY_IDS, WORK_MODE_IDS } from "./statuses.js";
-import { COMPANY_SIZE_IDS, COMMUNICATION_METHOD_IDS } from "./enums.js";
+import { COMPANY_SIZE_IDS, COMMUNICATION_METHOD_IDS, EVENT_TYPE_IDS } from "./enums.js";
+import { parseLocalDateTime } from "../lib/dates.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DATETIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 /**
  * @typedef {{ path: string, code: string, message: string }} FieldError
@@ -274,5 +276,66 @@ export function validateCommunicationEntry(data) {
   if (!isValidDate(String(data.date ?? ""))) {
     errors.push({ path: "date", code: "date", message: "Date must be YYYY-MM-DD." });
   }
+  return { ok: errors.length === 0, errors };
+}
+
+export function isValidDateTime(value) {
+  if (!value) return true;
+  const str = String(value).trim();
+  if (DATE_RE.test(str)) return isValidDate(str);
+  if (!DATETIME_RE.test(str) && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(str)) return false;
+  return Boolean(parseLocalDateTime(str));
+}
+
+export function validateCalendarEvent(data) {
+  /** @type {FieldError[]} */
+  const errors = [];
+  const title = String(data.title ?? "").trim();
+  if (!title) {
+    errors.push({ path: "title", code: "required", message: "Event title is required." });
+  } else if (title.length > 160) {
+    errors.push({ path: "title", code: "max", message: "Title must be 160 characters or fewer." });
+  }
+
+  if (!EVENT_TYPE_IDS.has(data.type)) {
+    errors.push({ path: "type", code: "enum", message: "Select a valid event type." });
+  }
+
+  const startsAt = String(data.startsAt ?? "").trim();
+  if (!startsAt) {
+    errors.push({ path: "startsAt", code: "required", message: "Start date is required." });
+  } else if (!isValidDateTime(startsAt)) {
+    errors.push({ path: "startsAt", code: "date", message: "Start must be a valid date or date-time." });
+  }
+
+  const endsAt = String(data.endsAt ?? "").trim();
+  if (endsAt && !isValidDateTime(endsAt)) {
+    errors.push({ path: "endsAt", code: "date", message: "End must be a valid date or date-time." });
+  }
+
+  if (startsAt && endsAt && isValidDateTime(startsAt) && isValidDateTime(endsAt)) {
+    const start = parseLocalDateTime(startsAt);
+    const end = parseLocalDateTime(endsAt);
+    if (start && end && end < start) {
+      errors.push({ path: "endsAt", code: "range", message: "End must be on or after the start." });
+    }
+  }
+
+  const location = String(data.location ?? "").trim();
+  if (location.length > 500) {
+    errors.push({ path: "location", code: "max", message: "Location must be 500 characters or fewer." });
+  }
+  if (location && /^https?:\/\//i.test(location) && !isValidUrl(location)) {
+    errors.push({
+      path: "location",
+      code: "url",
+      message: "Meeting URL must start with http:// or https://.",
+    });
+  }
+
+  if (String(data.notes ?? "").length > 5000) {
+    errors.push({ path: "notes", code: "max", message: "Notes must be 5000 characters or fewer." });
+  }
+
   return { ok: errors.length === 0, errors };
 }
