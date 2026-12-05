@@ -2,14 +2,58 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      /* document.write so the HTML parser sees <base> before later ./asset links (GitHub Pages /career-tracker/). */
+      (function () {
+        var parts = location.pathname.split("/").filter(Boolean);
+        var path = "/";
+        if (location.hostname.endsWith("github.io") && parts[0]) {
+          path = "/" + parts[0] + "/";
+        } else if (parts[0] === "career-tracker") {
+          path = "/career-tracker/";
+        } else if (/\/index\.html$/i.test(location.pathname)) {
+          path = location.pathname.replace(/\/index\.html$/i, "/") || "/";
+        } else if (location.pathname.endsWith("/")) {
+          path = location.pathname;
+        }
+        document.write('<base href="' + location.origin + path + '">');
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Career Tracker — Local job &amp; internship application tracker</title>
     <meta
       name="description"
-      content="Career Tracker — manage job and internship applications locally in your browser."
+      content="Career Tracker is a privacy-first, local-only web app for managing job and internship applications, contacts, interviews, analytics, and backups in your browser."
     />
+    <meta name="author" content="Arina Safronova" />
     <meta name="color-scheme" content="light dark" />
-    <title>Career Tracker</title>
+    <meta name="theme-color" content="#6B5B95" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c1924" media="(prefers-color-scheme: dark)" />
+    <meta name="application-name" content="Career Tracker" />
+
+    <!-- Open Graph (no og:image until a real share image is published) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Career Tracker" />
+    <meta property="og:title" content="Career Tracker — Local job application tracker" />
+    <meta
+      property="og:description"
+      content="Track applications, companies, contacts, calendar events, and analytics entirely in LocalStorage. No accounts. MIT licensed."
+    />
+    <meta property="og:url" content="https://safr0ra.github.io/career-tracker/" />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Career Tracker" />
+    <meta
+      name="twitter:description"
+      content="Privacy-first job and internship application tracker that runs entirely in your browser."
+    />
+
+    <link rel="canonical" href="https://safr0ra.github.io/career-tracker/" />
     <link rel="icon" href="./public/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./public/apple-touch-icon.svg" />
+    <link rel="manifest" href="./public/site.webmanifest" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

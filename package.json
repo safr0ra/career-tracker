@@ -1,6 +1,6 @@
 {
   "name": "career-tracker",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Local-first job and internship application tracker for students and job seekers.",
   "author": "Arina Safronova",
@@ -24,5 +24,8 @@
     "type": "git",
     "url": "git+https://github.com/safr0ra/career-tracker.git"
   },
-  "homepage": "https://github.com/safr0ra/career-tracker#readme"
+  "bugs": {
+    "url": "https://github.com/safr0ra/career-tracker/issues"
+  },
+  "homepage": "https://safr0ra.github.io/career-tracker/"
 }
