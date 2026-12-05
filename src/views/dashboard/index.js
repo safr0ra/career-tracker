@@ -231,15 +231,18 @@ export async function renderDashboard(ctx) {
     ]);
   }
 
+  if (!hasData) {
+    outlet.append(
+      el("div", { className: "demo-banner" }, [
+        icon("info"),
+        el("p", {
+          text: "Statistics show dashes until you create applications or calendar events. Nothing here is invented sample data.",
+        }),
+      ]),
+    );
+  }
+
   outlet.append(
-    hasData
-      ? null
-      : el("div", { className: "demo-banner" }, [
-          icon("info"),
-          el("p", {
-            text: "Statistics show dashes until you create applications or calendar events. Nothing here is invented sample data.",
-          }),
-        ]),
     el("div", { className: "demo-banner" }, [
       icon("info"),
       el("p", {
