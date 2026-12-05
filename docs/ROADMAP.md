@@ -1,0 +1,173 @@
+# Roadmap
+
+**Product:** Career Tracker  
+**Author:** Arina Safronova  
+**Approach:** Documentation-first, then modular vertical slices toward a GitHub Pages MVP
+
+---
+
+## Guiding principles
+
+1. Ship a usable local-first MVP before exploring backends.
+2. Keep architecture modular so storage can be swapped later.
+3. Never commit real personal or employer data.
+4. Prefer thin, testable domain logic alongside UI.
+
+Difficulty notes below describe technical scope—not calendar estimates.
+
+---
+
+## Phase 1 — Product planning & documentation ✅ (current)
+
+**Deliverables**
+
+- [x] `README.md` — vision, stack, privacy, doc index
+- [x] `docs/REQUIREMENTS.md`
+- [x] `docs/ARCHITECTURE.md`
+- [x] `docs/DATA_MODEL.md`
+- [x] `docs/DESIGN_SYSTEM.md`
+- [x] `docs/USER_STORIES.md`
+- [x] `docs/TEST_PLAN.md`
+- [x] `docs/ROADMAP.md`
+- [x] Preserve MIT `LICENSE`
+
+**Exit criteria:** Stakeholders can implement Phase 2 without reinventing entities, routes, or tokens.
+
+---
+
+## Phase 2 — Application shell & foundation
+
+**Scope:** Static app skeleton with routing, design tokens, storage adapter, and empty module views.
+
+**Milestones**
+
+| ID | Milestone | Notes |
+|----|-----------|-------|
+| M2.1 | `index.html` + CSS tokens (light/dark) + shell layout | Sidebar, outlet, responsive drawer |
+| M2.2 | Hash router + eight empty views | Titles, empty states, Lucide nav icons |
+| M2.3 | `LocalStorageAdapter` + `Meta` + schema bootstrap | Migration stub for v1 |
+| M2.4 | Shared components: Button, Modal, Toast, EmptyState, TextField | Accessibility baseline |
+| M2.5 | Domain validators + ID helper + event bus | No feature CRUD yet beyond Meta/theme |
+| M2.6 | Theme persistence (US-12 partial) | Settings stub wired |
+
+**Risks:** Choosing CDN vs bundler early—document ADR.
+
+**Exit criteria:** Navigable themed shell on GitHub Pages preview; storage round-trip for theme.
+
+---
+
+## Phase 3 — Core application lifecycle
+
+**Scope:** Applications CRUD, list UX, Kanban, Dashboard summaries.
+
+| ID | Milestone | Stories |
+|----|-----------|---------|
+| M3.1 | Applications repository + forms + list | US-01, US-02, US-04 |
+| M3.2 | Search, filter, sort | US-03 |
+| M3.3 | Kanban board + status moves | US-05 |
+| M3.4 | Dashboard counts & upcoming hooks | US-06 (events may be stubbed) |
+| M3.5 | Playwright: smoke + applications + kanban | Test plan §5 |
+
+**Exit criteria:** Full status lifecycle without companies/contacts still usable via free-text company snapshot.
+
+---
+
+## Phase 4 — Companies, contacts, calendar
+
+| ID | Milestone | Stories |
+|----|-----------|---------|
+| M4.1 | Companies CRUD + detail relations | US-07 |
+| M4.2 | Contacts CRUD + linking | US-08 |
+| M4.3 | Calendar month view + event CRUD | US-09, US-10 |
+| M4.4 | Wire events into Dashboard | US-06 complete |
+| M4.5 | Referential integrity prompts | Data model §4 |
+| M4.6 | E2E companies/contacts/calendar | |
+
+**Exit criteria:** Consistent graph of company ↔ contact ↔ application ↔ event.
+
+---
+
+## Phase 5 — Analytics, import/export, polish
+
+| ID | Milestone | Stories |
+|----|-----------|---------|
+| M5.1 | Analytics with Chart.js + text alternative | US-11 |
+| M5.2 | JSON export/import (replace & merge) | US-13 |
+| M5.3 | CSV export | US-14 |
+| M5.4 | Demo data load/clear | US-15 |
+| M5.5 | Reset data + quota messaging | US-16 |
+| M5.6 | Visual polish, a11y pass, performance smoke | NFR |
+| M5.7 | GitHub Pages deploy docs + Actions for Playwright | |
+
+**Exit criteria:** MVP feature-complete per Requirements success criteria; privacy docs still accurate.
+
+---
+
+## Phase 6 — Hardening & portfolio presentation (optional)
+
+- Expanded Playwright across Firefox/WebKit
+- ADR folder for bundler/DnD decisions
+- Optional `gh-pages` workflow refinements
+- Public demo GIF/screenshots using **only** fictional data
+- Lighthouse accessibility/performance notes in README
+
+---
+
+## Phase 7 — Future backend readiness (post-MVP)
+
+Not required for portfolio MVP. Technical direction:
+
+1. Keep async repository interfaces.
+2. Introduce auth and remote API adapter.
+3. Conflict resolution for multi-device sync.
+4. Still support export/import as portability escape hatch.
+
+No API keys in the static client for secret material; use proper auth flows if this phase is ever built.
+
+---
+
+## Dependency graph (simplified)
+
+```
+Phase 1 Docs
+    → Phase 2 Shell + Storage
+        → Phase 3 Applications + Kanban + Dashboard
+            → Phase 4 Companies + Contacts + Calendar
+                → Phase 5 Analytics + Import/Export + Demo + Deploy
+                    → Phase 6 Hardening
+                        → Phase 7 Backend (optional)
+```
+
+---
+
+## Tracking
+
+- Use GitHub Issues labeled `phase-2` … `phase-5` mapped to milestones above.
+- Each PR should reference user story IDs (`US-xx`) when implementing behavior.
+- Update this roadmap checkboxes as phases complete.
+
+---
+
+## Explicit non-goals until post-MVP
+
+- Real employer data samples in-repo  
+- Cloud sync  
+- Mobile app stores  
+- AI writing assistants  
+- Paid tiers / tracking pixels  
+
+---
+
+## Phase 1 completion checklist
+
+| File | Status |
+|------|--------|
+| README.md | Done |
+| docs/REQUIREMENTS.md | Done |
+| docs/ARCHITECTURE.md | Done |
+| docs/DATA_MODEL.md | Done |
+| docs/DESIGN_SYSTEM.md | Done |
+| docs/USER_STORIES.md | Done |
+| docs/TEST_PLAN.md | Done |
+| docs/ROADMAP.md | Done |
+| LICENSE (MIT preserved) | Done |
