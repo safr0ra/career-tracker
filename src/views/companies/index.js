@@ -16,6 +16,7 @@ import {
   isFollowUpOverdue,
 } from "../../domain/selectors.js";
 import { contactDisplayName } from "../../domain/entities.js";
+import { safeExternalHref } from "../../lib/safeUrl.js";
 
 function handleError(err) {
   if (err.name === "DuplicateError") {
@@ -417,7 +418,9 @@ function detail(label, value) {
 }
 
 function link(url) {
-  return el("a", { attrs: { href: url, target: "_blank", rel: "noopener noreferrer" }, text: url });
+  const href = safeExternalHref(url);
+  if (!href) return el("span", { text: url || "—" });
+  return el("a", { attrs: { href, target: "_blank", rel: "noopener noreferrer" }, text: url });
 }
 
 function miniStat(label, value) {

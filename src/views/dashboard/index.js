@@ -40,7 +40,7 @@ function statCard({ label, value, hint, accent, iconName }) {
   return card;
 }
 
-function eventRow(event, { navigate }) {
+function eventRow(event, { navigate: _navigate }) {
   return el("div", { className: "list-row" }, [
     el("div", { className: "u-min-w-0" }, [
       el("a", {

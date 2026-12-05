@@ -17,7 +17,6 @@ import {
   hasReceivedOffer,
   hasBeenRejected,
   PENDING_STATUSES,
-  SUBMITTED_STATUSES,
 } from "./milestones.js";
 import { parseDateKey, toDateKey, addDays, startOfDay } from "../lib/dates.js";
 import { statusLabel } from "./statuses.js";

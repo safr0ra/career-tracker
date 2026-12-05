@@ -984,6 +984,16 @@ body.is-kanban-dragging .kanban {
   text-align: left;
 }
 
+/* List pagination */
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
 /* Settings */
 
 .settings-map-grid {

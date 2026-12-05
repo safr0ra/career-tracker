@@ -21,5 +21,13 @@ export default defineConfig({
       name: "chromium",
       use: { browserName: "chromium" },
     },
+    // Optional: PW_BROWSERS=all npm run test:e2e (requires playwright install firefox webkit)
+    ...(process.env.PW_BROWSERS === "all"
+      ? [
+          { name: "firefox", use: { browserName: "firefox" } },
+          { name: "webkit", use: { browserName: "webkit" } },
+        ]
+      : []),
   ],
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
 });
