@@ -5,6 +5,8 @@ import { showToast } from "../../components/toast.js";
 import { openModal } from "../../components/modal.js";
 import { createApplicationForm } from "../../components/applicationForm.js";
 import { createApplicationsRepo } from "../../data/repositories/applicationsRepo.js";
+import { createCompaniesRepo } from "../../data/repositories/companiesRepo.js";
+import { createContactsRepo } from "../../data/repositories/contactsRepo.js";
 import { StorageError } from "../../data/storage/adapter.js";
 import {
   APPLICATION_STATUSES,
@@ -15,11 +17,67 @@ import {
   workModeLabel,
   typeLabel,
 } from "../../domain/statuses.js";
-import { companyDisplayName } from "../../domain/entities.js";
+import { companyDisplayName, contactDisplayName } from "../../domain/entities.js";
 import { filterAndSortApplications, formatDisplayDate } from "../../domain/selectors.js";
 
 function getRepo(adapter) {
   return createApplicationsRepo(adapter);
+}
+
+async function resolveCompanyOnSave(adapter, values) {
+  const companiesRepo = createCompaniesRepo(adapter);
+  let companyId = values.companyId || null;
+  let companyNameSnapshot = String(values.companyNameSnapshot || "").trim();
+
+  if (companyId) {
+    const existing = await companiesRepo.getById(companyId);
+    if (existing) {
+      companyNameSnapshot = existing.name;
+      return { ...values, companyId, companyNameSnapshot, _createCompany: undefined };
+    }
+    companyId = null;
+  }
+
+  if (values._createCompany || !companyId) {
+    if (!companyNameSnapshot) {
+      return { ...values, companyId: null, companyNameSnapshot, _createCompany: undefined };
+    }
+    const duplicate = await companiesRepo.findByName(companyNameSnapshot);
+    if (duplicate) {
+      return {
+        ...values,
+        companyId: duplicate.id,
+        companyNameSnapshot: duplicate.name,
+        _createCompany: undefined,
+      };
+    }
+    try {
+      const created = await companiesRepo.create({
+        name: companyNameSnapshot,
+        country: values.country || "",
+        city: values.location || "",
+      });
+      return {
+        ...values,
+        companyId: created.id,
+        companyNameSnapshot: created.name,
+        _createCompany: undefined,
+      };
+    } catch (err) {
+      if (err.name === "DuplicateError" && err.duplicateId) {
+        const dup = await companiesRepo.getById(err.duplicateId);
+        return {
+          ...values,
+          companyId: err.duplicateId,
+          companyNameSnapshot: dup?.name || companyNameSnapshot,
+          _createCompany: undefined,
+        };
+      }
+      throw err;
+    }
+  }
+
+  return { ...values, companyId, companyNameSnapshot, _createCompany: undefined };
 }
 
 function handleStorageError(err) {
@@ -39,7 +97,7 @@ function handleStorageError(err) {
   showToast(err.message || "Something went wrong.", { type: "error" });
 }
 
-export function openApplicationEditor({
+export async function openApplicationEditor({
   adapter,
   navigate,
   application = null,
@@ -48,7 +106,11 @@ export function openApplicationEditor({
 }) {
   const repo = getRepo(adapter);
   const isEdit = Boolean(application?.id);
-  const form = createApplicationForm(application || {});
+  const [companies, contacts] = await Promise.all([
+    createCompaniesRepo(adapter).list(),
+    createContactsRepo(adapter).list(),
+  ]);
+  const form = createApplicationForm(application || {}, { companies, contacts });
 
   openModal({
     title: isEdit ? "Edit application" : "Add application",
@@ -59,7 +121,8 @@ export function openApplicationEditor({
     onConfirm: async () => {
       form.clearErrors();
       try {
-        const values = form.getValues();
+        const raw = form.getValues();
+        const values = await resolveCompanyOnSave(adapter, raw);
         const saved = isEdit
           ? await repo.update(application.id, values)
           : await repo.create(values);
@@ -141,8 +204,11 @@ export async function renderApplications(ctx) {
   const repo = getRepo(adapter);
 
   let applications = [];
+  let companiesById = {};
   try {
     applications = await repo.list();
+    const companies = await createCompaniesRepo(adapter).list();
+    companiesById = Object.fromEntries(companies.map((c) => [c.id, c]));
   } catch (err) {
     handleStorageError(err);
     outlet.append(
@@ -279,7 +345,15 @@ export async function renderApplications(ctx) {
               text: app.title,
             }),
           ]),
-          el("td", { text: companyDisplayName(app) }),
+          el("td", {}, [
+            app.companyId
+              ? el("a", {
+                  className: "table-link",
+                  attrs: { href: `#/companies/${app.companyId}` },
+                  text: companyDisplayName(app, companiesById),
+                })
+              : el("span", { text: companyDisplayName(app, companiesById) }),
+          ]),
           el("td", {}, [statusBadge(app.status)]),
           el("td", { text: priorityLabel(app.priority) }),
           el("td", { text: app.country || "—" }),
@@ -401,8 +475,18 @@ async function renderApplicationDetail(ctx) {
   clear(outlet);
   const repo = getRepo(adapter);
   let app;
+  let companiesById = {};
+  let linkedContacts = [];
   try {
     app = await repo.getById(params.id);
+    const [companies, contacts] = await Promise.all([
+      createCompaniesRepo(adapter).list(),
+      createContactsRepo(adapter).list(),
+    ]);
+    companiesById = Object.fromEntries(companies.map((c) => [c.id, c]));
+    if (app) {
+      linkedContacts = contacts.filter((c) => (app.contactIds || []).includes(c.id));
+    }
   } catch (err) {
     handleStorageError(err);
     return;
@@ -424,6 +508,15 @@ async function renderApplicationDetail(ctx) {
     );
     return;
   }
+
+  const companyName = companyDisplayName(app, companiesById);
+  const companyLink = app.companyId
+    ? el("a", {
+        className: "table-link",
+        attrs: { href: `#/companies/${app.companyId}` },
+        text: companyName,
+      })
+    : companyName;
 
   const headerActions = el("div", { className: "page-header__actions detail-actions" }, [
     el(
@@ -506,14 +599,14 @@ async function renderApplicationDetail(ctx) {
       el("div", { className: "panel__header" }, [
         el("div", {}, [
           el("h2", { text: app.title }),
-          el("p", {
-            className: "u-text-sm u-text-muted",
-            text: companyDisplayName(app),
-          }),
+          el("p", { className: "u-text-sm u-text-muted" }, [
+            companyLink instanceof Node ? companyLink : el("span", { text: companyLink }),
+          ]),
         ]),
         statusBadge(app.status),
       ]),
       el("div", { className: "panel__body detail-grid" }, [
+        detailItem("Company", companyLink),
         detailItem("Employment type", typeLabel(app.type)),
         detailItem("Priority", priorityLabel(app.priority)),
         detailItem("Work mode", workModeLabel(app.workMode)),
@@ -539,6 +632,30 @@ async function renderApplicationDetail(ctx) {
           el("div", { className: "field__label", text: "Change status" }),
           statusSelect,
         ]),
+      ]),
+      el("div", { className: "panel__body" }, [
+        el("h3", { className: "u-mb-4", text: "Linked contacts" }),
+        linkedContacts.length
+          ? el(
+              "ul",
+              { className: "related-list" },
+              linkedContacts.map((contact) =>
+                el("li", {}, [
+                  el("a", {
+                    className: "table-link",
+                    attrs: { href: `#/contacts/${contact.id}` },
+                    text: contactDisplayName(contact),
+                  }),
+                  contact.jobTitle
+                    ? el("span", { className: "u-text-muted", text: ` · ${contact.jobTitle}` })
+                    : null,
+                ]),
+              ),
+            )
+          : el("p", {
+              className: "u-text-muted",
+              text: "No linked contacts. Edit this application to attach contacts from the selected company.",
+            }),
       ]),
       el("div", { className: "panel__body" }, [
         el("h3", { className: "u-mb-4", text: "Notes" }),

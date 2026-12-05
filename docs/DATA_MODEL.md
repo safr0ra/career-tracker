@@ -2,7 +2,7 @@
 
 **Product:** Career Tracker  
 **Persistence:** LocalStorage (JSON arrays)  
-**Schema version:** `1` (initial)
+**Schema version:** `2` (companies/contacts entities + snapshot migration)
 
 ---
 
@@ -88,7 +88,7 @@ All primary keys are opaque string IDs (UUID v4 recommended).
 
 ```ts
 type Meta = {
-  schemaVersion: number;      // currently 1
+  schemaVersion: number;      // currently 2
   theme: ThemePreference;
   demoDataLoaded: boolean;
   createdAt: string;          // ISO-8601
@@ -101,13 +101,14 @@ type Meta = {
 ```ts
 type Company = {
   id: string;
-  name: string;               // required, 1–120 chars
-  website?: string;           // URL
+  name: string;               // required, 1–120 chars; duplicate names blocked (normalized)
+  country?: string;           // max 80
+  city?: string;              // max 120
+  website?: string;           // http/https URL
   industry?: string;          // max 80
-  location?: string;          // max 120
+  size?: "unknown" | "1-10" | "11-50" | "51-200" | "201-1000" | "1000+";
+  linkedin?: string;          // http/https URL
   notes?: string;             // max 5000
-  rating?: number;            // 1–5 integer, optional
-  tags?: string[];            // normalized lowercase, max 20 tags, each ≤ 40
   isDemo?: boolean;           // true only for seeded fictional data
   createdAt: string;
   updatedAt: string;
@@ -119,12 +120,23 @@ type Company = {
 ```ts
 type Contact = {
   id: string;
-  name: string;               // required, 1–120
-  role?: string;              // max 120
+  firstName: string;          // first or last required
+  lastName?: string;
+  companyId?: string | null;  // FK → Company
+  jobTitle?: string;          // max 120
   email?: string;             // email format if present
   phone?: string;             // max 40; free-form
-  linkedin?: string;          // URL
-  companyId?: string | null;  // FK → Company
+  linkedin?: string;          // http/https URL
+  preferredMethod?: "email" | "phone" | "linkedin" | "other";
+  lastContactAt?: string | null;   // YYYY-MM-DD
+  nextFollowUpAt?: string | null;  // YYYY-MM-DD
+  communicationHistory: Array<{
+    id: string;
+    date: string;             // YYYY-MM-DD
+    method: "email" | "phone" | "linkedin" | "other";
+    summary: string;          // 1–1000
+    createdAt: string;
+  }>;
   notes?: string;             // max 5000
   isDemo?: boolean;
   createdAt: string;
@@ -132,14 +144,16 @@ type Contact = {
 };
 ```
 
+Legacy imports may still contain `name` / `role`; factories split `name` into first/last and map `role` → `jobTitle`.
+
 ### 3.4 Application
 
 ```ts
 type Application = {
   id: string;
   title: string;              // role / position, required 1–160
-  companyId?: string | null;  // FK → Company (Phase 4+)
-  companyNameSnapshot?: string; // required in Phase 3 forms; denormalized display
+  companyId?: string | null;  // FK → Company
+  companyNameSnapshot?: string; // denormalized display; required if companyId missing
   status: ApplicationStatus;  // required
   type: ApplicationType;      // employment type; default "job"
   priority: Priority;         // default "medium"
@@ -153,8 +167,8 @@ type Application = {
   appliedAt?: string | null;  // ISO date (YYYY-MM-DD)
   deadlineAt?: string | null;
   followUpAt?: string | null; // ISO date for reminder / follow-up
-  contactIds: string[];       // FK → Contact[] (Phase 4+)
-  contactNameSnapshot?: string; // free-text contact until Contacts module
+  contactIds: string[];       // FK → Contact[]
+  contactNameSnapshot?: string; // denormalized contact label
   contactEmail?: string;      // validated when present
   tags?: string[];
   notes?: string;
@@ -164,7 +178,7 @@ type Application = {
 };
 ```
 
-Phase 3 stores applications with `companyNameSnapshot` (and optional contact snapshots) so the pipeline works before Companies/Contacts CRUD. `companyId` / `contactIds` remain available for Phase 4 linking.
+Schema **v2** migrates unique `companyNameSnapshot` / contact snapshot values into Company and Contact records and sets `companyId` / `contactIds` without deleting applications. Snapshots remain as display fallbacks when links are removed.
 
 ### 3.5 CalendarEvent
 
@@ -192,9 +206,10 @@ type CalendarEvent = {
 
 | Rule | Behavior |
 |------|----------|
-| Delete company with linked applications/contacts | Prompt: unlink (set FKs null) or cancel; never silent orphan |
-| Delete contact | Remove id from all `application.contactIds`; null `event.contactId` |
+| Delete company with linked applications/contacts | Confirm dialog; unlink FKs (keep snapshots); never delete applications |
+| Delete contact | Remove id from all `application.contactIds`; keep name/email snapshots; never delete applications |
 | Delete application | Delete or unlink related events (MVP: delete linked events after confirm) |
+| Duplicate company name | Block create/update when normalized name already exists |
 | Invalid FK on write | Reject create/update with validation error |
 | Import with missing FKs | Remap or drop dangling FKs; report in import summary |
 | `companyNameSnapshot` | Set from company name on link; keep last known if unlinked |
@@ -293,4 +308,4 @@ Selectors for analytics:
 3. Persist upgraded collections + new version atomically when possible (single write batch).
 4. On failure, keep prior data and surface recovery options.
 
-Initial version **1** ships with Phase 2 implementation; this document is the contract.
+Version **1** shipped with Phase 2–4. Version **2** (Phase 5) runs `migrateSnapshotsToEntities` once on bootstrap.
