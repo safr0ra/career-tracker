@@ -227,7 +227,7 @@ function createCard(app, ctx) {
       if (event.target.closest("button, a, select, input, textarea, label")) return false;
       return true;
     },
-    onMove: (event, dx, dy) => {
+    onMove: (event, _dx, _dy) => {
       if (!ghost) {
         card.classList.add("is-dragging");
         card.setAttribute("aria-grabbed", "true");

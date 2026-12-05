@@ -52,12 +52,14 @@ Wishlist → Applied → In Review → Interview → Offer · Rejected · Withdr
 | [User stories](docs/USER_STORIES.md) | Personas, stories, and acceptance criteria |
 | [Test plan](docs/TEST_PLAN.md) | Manual and Playwright automated testing strategy |
 | [Roadmap](docs/ROADMAP.md) | Development phases and milestones |
+| [QA strategy](docs/qa/TEST_STRATEGY.md) | Phase 9 test strategy |
+| [Test execution report](docs/qa/TEST_EXECUTION_REPORT.md) | Measured automated / Lighthouse results |
 
 ## Project status
 
-**Phase 8 — Import, export, backup, settings & demonstration mode** (current)
+**Phase 9 — QA, security hardening & performance** (current)
 
-Applications through Analytics remain fully functional. Settings now supports CSV import/export (formula-safe), JSON backup with merge/replace, fictional demonstration mode isolated via `isDemo`, preference persistence (theme, date format, week start, defaults), and privacy/storage summaries. See the [roadmap](docs/ROADMAP.md).
+Phases 1–8 remain fully functional. Phase 9 adds GitHub Actions CI (lint + unit + Playwright), URL/import security hardening, applications pagination and filter debouncing, expanded automated tests, and QA docs under [`docs/qa/`](docs/qa/TEST_STRATEGY.md). Measured results: [TEST_EXECUTION_REPORT.md](docs/qa/TEST_EXECUTION_REPORT.md).
 
 ## Getting started
 
@@ -69,11 +71,14 @@ cd career-tracker
 # Serve locally (any static server; required for ES modules)
 npm start
 
-# Unit tests (domain validators & selectors)
-npm test
+# Lint + unit tests
+npm run lint && npm test
 
-# Optional Playwright e2e (install browsers first: npx playwright install chromium)
+# Playwright e2e (Chromium; install first: npx playwright install chromium)
 npm run test:e2e
+
+# Optional: Firefox + WebKit matrix
+# PW_BROWSERS=all npx playwright install && PW_BROWSERS=all npm run test:e2e
 ```
 
 GitHub Pages: serve the repository root with relative asset paths (`./src/…`, `./public/…`) so the app works under `/career-tracker/`.

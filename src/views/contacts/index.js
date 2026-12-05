@@ -17,6 +17,7 @@ import { formatDisplayDate, isFollowUpOverdue } from "../../domain/selectors.js"
 import { statusLabel } from "../../domain/statuses.js";
 import { openQuickFollowUp } from "../calendar/index.js";
 import { toDateKey } from "../../lib/dates.js";
+import { safeExternalHref } from "../../lib/safeUrl.js";
 
 function handleError(err) {
   if (err instanceof StorageError) {
@@ -464,12 +465,15 @@ async function renderContactDetail(ctx) {
         detail("Phone", contact.phone || "—"),
         detail(
           "LinkedIn",
-          contact.linkedin
-            ? el("a", {
-                attrs: { href: contact.linkedin, target: "_blank", rel: "noopener noreferrer" },
-                text: contact.linkedin,
-              })
-            : "—",
+          (() => {
+            const href = safeExternalHref(contact.linkedin);
+            return href
+              ? el("a", {
+                  attrs: { href, target: "_blank", rel: "noopener noreferrer" },
+                  text: contact.linkedin,
+                })
+              : contact.linkedin || "—";
+          })(),
         ),
         detail("Preferred method", communicationMethodLabel(contact.preferredMethod)),
         detail(

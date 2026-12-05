@@ -25,6 +25,8 @@ import { getPreferences } from "../../app/preferencesStore.js";
 import { parseSortPreset } from "../../domain/preferences.js";
 import { downloadCsv } from "../../lib/csv.js";
 import { exportApplicationsCsv } from "../../data/importExport.js";
+import { safeExternalHref } from "../../lib/safeUrl.js";
+import { debounce } from "../../lib/debounce.js";
 
 function getRepo(adapter) {
   return createApplicationsRepo(adapter);
@@ -204,7 +206,7 @@ function createDefaultQuery() {
 }
 
 export async function renderApplications(ctx) {
-  const { outlet, adapter, navigate, params } = ctx;
+  const { outlet, adapter, navigate, params, query = {} } = ctx;
 
   if (params?.id) {
     await renderApplicationDetail(ctx);
@@ -214,6 +216,9 @@ export async function renderApplications(ctx) {
   clear(outlet);
   const repo = getRepo(adapter);
   listQuery = { ...listQuery, ...parseSortPreset(getPreferences().defaultSort) };
+  if (query.q) {
+    listQuery.search = String(query.q);
+  }
 
   let applications = [];
   let companiesById = {};
@@ -302,10 +307,20 @@ export async function renderApplications(ctx) {
     listQuery.direction = direction;
   }
 
+  const PAGE_SIZE = 50;
+  let page = 0;
+
   function paintTable() {
     syncQueryFromControls();
     const filtered = filterAndSortApplications(applications, listQuery);
-    resultCount.textContent = `${filtered.length} of ${applications.length} application${applications.length === 1 ? "" : "s"}`;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (page >= totalPages) page = totalPages - 1;
+    if (page < 0) page = 0;
+    const start = page * PAGE_SIZE;
+    const pageRows = filtered.slice(start, start + PAGE_SIZE);
+    resultCount.textContent = `${filtered.length} of ${applications.length} application${applications.length === 1 ? "" : "s"}${
+      filtered.length > PAGE_SIZE ? ` · showing ${start + 1}–${start + pageRows.length}` : ""
+    }`;
 
     clear(tableHost);
     if (!applications.length) {
@@ -347,7 +362,7 @@ export async function renderApplications(ctx) {
     }
 
     const tbody = el("tbody");
-    filtered.forEach((app) => {
+    pageRows.forEach((app) => {
       tbody.append(
         el("tr", {}, [
           el("td", {}, [
@@ -418,6 +433,38 @@ export async function renderApplications(ctx) {
       );
     });
 
+    const pager =
+      filtered.length > PAGE_SIZE
+        ? el("div", { className: "pager u-mt-4", attrs: { role: "navigation", "aria-label": "Applications pages" } }, [
+            el("button", {
+              className: "btn btn--secondary btn--sm",
+              attrs: { type: "button", disabled: page === 0 ? "true" : undefined },
+              events: {
+                click: () => {
+                  page -= 1;
+                  paintTable();
+                },
+              },
+              text: "Previous",
+            }),
+            el("span", {
+              className: "u-text-sm u-text-muted",
+              text: `Page ${page + 1} of ${totalPages}`,
+            }),
+            el("button", {
+              className: "btn btn--secondary btn--sm",
+              attrs: { type: "button", disabled: page >= totalPages - 1 ? "true" : undefined },
+              events: {
+                click: () => {
+                  page += 1;
+                  paintTable();
+                },
+              },
+              text: "Next",
+            }),
+          ])
+        : null;
+
     tableHost.append(
       el("div", { className: "table-wrap" }, [
         el("table", { className: "table", attrs: { "aria-label": "Applications" } }, [
@@ -436,11 +483,13 @@ export async function renderApplications(ctx) {
           tbody,
         ]),
       ]),
+      pager,
     );
   }
 
   function resetFilters() {
     listQuery = createDefaultQuery();
+    page = 0;
     searchInput.value = "";
     statusFilter.value = "";
     priorityFilter.value = "";
@@ -450,12 +499,16 @@ export async function renderApplications(ctx) {
     paintTable();
   }
 
-  const onFilterChange = () => paintTable();
-  searchInput.addEventListener("input", onFilterChange);
+  const onFilterChange = () => {
+    page = 0;
+    paintTable();
+  };
+  const onFilterInput = debounce(onFilterChange, 200);
+  searchInput.addEventListener("input", onFilterInput);
   statusFilter.addEventListener("change", onFilterChange);
   priorityFilter.addEventListener("change", onFilterChange);
   workModeFilter.addEventListener("change", onFilterChange);
-  countryFilter.addEventListener("input", onFilterChange);
+  countryFilter.addEventListener("input", onFilterInput);
   sortSelect.addEventListener("change", onFilterChange);
 
   const toolbar = el("div", { className: "toolbar toolbar--stack" }, [
@@ -652,12 +705,15 @@ async function renderApplicationDetail(ctx) {
         detailItem("Contact email", app.contactEmail || "—"),
         detailItem(
           "Job listing",
-          app.sourceUrl
-            ? el("a", {
-                attrs: { href: app.sourceUrl, target: "_blank", rel: "noopener noreferrer" },
-                text: app.sourceUrl,
-              })
-            : "—",
+          (() => {
+            const href = safeExternalHref(app.sourceUrl);
+            return href
+              ? el("a", {
+                  attrs: { href, target: "_blank", rel: "noopener noreferrer" },
+                  text: app.sourceUrl,
+                })
+              : app.sourceUrl || "—";
+          })(),
         ),
         detailItem("Created", formatDisplayDate(app.createdAt)),
         detailItem("Updated", formatDisplayDate(app.updatedAt)),

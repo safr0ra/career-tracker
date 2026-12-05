@@ -24,6 +24,7 @@ import {
 } from "../../domain/analytics.js";
 import { APPLICATION_TYPES, WORK_MODES, workModeLabel, typeLabel } from "../../domain/statuses.js";
 import { loadChartJs, chartThemeColors, prefersReducedMotion } from "../../lib/chartLoader.js";
+import { debounce } from "../../lib/debounce.js";
 
 const KPI_DEFS = [
   { key: "total", label: "Total applications", hint: "All applications in the current filters" },
@@ -558,12 +559,13 @@ export async function renderAnalytics(ctx) {
     });
   }
 
+  const paintDebounced = debounce(paint, 220);
   rangeSelect.addEventListener("change", paint);
   customFrom.addEventListener("change", paint);
   customTo.addEventListener("change", paint);
-  countryInput.addEventListener("input", paint);
-  companyInput.addEventListener("input", paint);
-  industryInput.addEventListener("input", paint);
+  countryInput.addEventListener("input", paintDebounced);
+  companyInput.addEventListener("input", paintDebounced);
+  industryInput.addEventListener("input", paintDebounced);
   workModeSelect.addEventListener("change", paint);
   typeSelect.addEventListener("change", paint);
 

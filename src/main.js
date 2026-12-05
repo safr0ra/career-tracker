@@ -228,7 +228,7 @@ async function boot() {
   await initPreferences(adapter, meta);
 
   const router = createRouter(routes, {
-    onChange: async (route, params) => {
+    onChange: async (route, params, query = {}) => {
       const navId =
         route.id === "application-detail"
           ? "applications"
@@ -249,6 +249,7 @@ async function boot() {
       await route.render({
         outlet,
         params,
+        query,
         navigate: router.navigate,
         adapter,
       });

@@ -11,7 +11,7 @@ export function createLocalStorageAdapter(prefix = "career-tracker:") {
         const raw = localStorage.getItem(fullKey(key));
         if (raw == null) return null;
         return JSON.parse(raw);
-      } catch (err) {
+      } catch (_err) {
         throw new StorageError("Could not read stored data.", "corrupt");
       }
     },

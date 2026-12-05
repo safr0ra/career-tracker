@@ -9,14 +9,20 @@ import {
   createCompany,
   createContact,
   createCalendarEvent,
+  companyDisplayName,
+  contactDisplayName,
 } from "../domain/entities.js";
-import { validateApplication } from "../domain/validators.js";
+import {
+  validateApplication,
+  validateCompany,
+  validateContact,
+  validateCalendarEvent,
+} from "../domain/validators.js";
 import { migrateApplicationAnalyticsFields } from "../domain/milestones.js";
 import { preferencesFromMeta, normalizePreferences } from "../domain/preferences.js";
 import { computeAnalyticsMetrics, formatMetricValue } from "../domain/analytics.js";
-import { companyDisplayName, contactDisplayName } from "../domain/entities.js";
 import { parseCsv, serializeCsv, escapeCsvValue } from "../lib/csv.js";
-import { createId } from "../lib/id.js";
+import { sanitizeUrlFields, isSafeHttpUrl } from "../lib/safeUrl.js";
 import { emit } from "../app/events.js";
 
 export const APP_ID = "career-tracker";
@@ -353,24 +359,60 @@ export function validateExportDocument(doc) {
 }
 
 function migrateImportedApplication(app) {
-  const { milestones, statusHistory } = migrateApplicationAnalyticsFields(app);
-  return createApplication(
-    { ...app, milestones, statusHistory },
-    { existing: app.id ? app : undefined },
+  const sanitized = sanitizeUrlFields(app, ["sourceUrl"]);
+  const { milestones, statusHistory } = migrateApplicationAnalyticsFields(sanitized);
+  const entity = createApplication(
+    { ...sanitized, milestones, statusHistory },
+    { existing: sanitized.id ? sanitized : undefined },
   );
+  const validation = validateApplication(entity);
+  if (!validation.ok) {
+    // Drop unsafe/invalid URL-like fields already sanitized; keep entity if only soft issues
+    const hard = validation.errors.filter((e) => e.code !== "url");
+    if (hard.length) {
+      throw new Error(`Invalid application "${entity.title || entity.id}": ${hard[0].message}`);
+    }
+  }
+  return entity;
 }
 
 function normalizeImportedCollections(doc) {
-  const companies = (doc.companies || []).map((c) =>
-    createCompany(c, { existing: c.id ? c : undefined }),
-  );
-  const contacts = (doc.contacts || []).map((c) =>
-    createContact(c, { existing: c.id ? c : undefined }),
-  );
+  const companies = (doc.companies || []).map((raw) => {
+    const c = createCompany(sanitizeUrlFields(raw, ["website", "linkedin"]), {
+      existing: raw.id ? raw : undefined,
+    });
+    const result = validateCompany(c);
+    if (!result.ok) {
+      const hard = result.errors.filter((e) => e.code !== "url");
+      if (hard.length) throw new Error(`Invalid company "${c.name || c.id}": ${hard[0].message}`);
+    }
+    return c;
+  });
+  const contacts = (doc.contacts || []).map((raw) => {
+    const c = createContact(sanitizeUrlFields(raw, ["linkedin"]), {
+      existing: raw.id ? raw : undefined,
+    });
+    const result = validateContact(c);
+    if (!result.ok) {
+      const hard = result.errors.filter((e) => e.code !== "url" && e.code !== "email");
+      if (hard.length) throw new Error(`Invalid contact "${c.id}": ${hard[0].message}`);
+    }
+    return c;
+  });
   const applications = (doc.applications || []).map(migrateImportedApplication);
-  const events = (doc.events || []).map((e) =>
-    createCalendarEvent(e, { existing: e.id ? e : undefined }),
-  );
+  const events = (doc.events || []).map((raw) => {
+    let location = raw.location || "";
+    if (location && /:/.test(location) && !isSafeHttpUrl(location) && /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(location)) {
+      location = "";
+    }
+    const e = createCalendarEvent({ ...raw, location }, { existing: raw.id ? raw : undefined });
+    const result = validateCalendarEvent(e);
+    if (!result.ok) {
+      const hard = result.errors.filter((e) => e.path !== "location");
+      if (hard.length) throw new Error(`Invalid event "${e.title || e.id}": ${hard[0].message}`);
+    }
+    return e;
+  });
   return { companies, contacts, applications, events };
 }
 
@@ -378,7 +420,12 @@ export function previewImportDocument(doc, existing) {
   const validation = validateExportDocument(doc);
   if (!validation.ok) return { ok: false, errors: validation.errors };
 
-  const incoming = normalizeImportedCollections(doc);
+  let incoming;
+  try {
+    incoming = normalizeImportedCollections(doc);
+  } catch (err) {
+    return { ok: false, errors: [err.message || "Backup contains invalid records."] };
+  }
   const existingIds = {
     applications: new Set((existing.applications || []).map((a) => a.id)),
     companies: new Set((existing.companies || []).map((c) => c.id)),

@@ -152,7 +152,15 @@ export function initShell(appRouter, navGroups, adapter = null) {
   search?.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
-      showToast("Global search will filter applications in Phase 3.", { type: "info" });
+      const q = search.value.trim();
+      const hash = q
+        ? `#/applications?q=${encodeURIComponent(q)}`
+        : "#/applications";
+      window.location.hash = hash;
+      closeSidebarOnNav();
+      if (q) {
+        showToast(`Searching applications for “${q}”.`, { type: "info" });
+      }
     }
   });
 

@@ -22,7 +22,21 @@ function normalizeHash(hash) {
   let value = (hash || "").replace(/^#/, "");
   if (!value.startsWith("/")) value = `/${value}`;
   if (value === "/") return "/dashboard";
-  return value.replace(/\/+$/, "") || "/dashboard";
+  // Strip query string for route matching; query is parsed separately.
+  const pathOnly = value.split("?")[0];
+  return pathOnly.replace(/\/+$/, "") || "/dashboard";
+}
+
+function parseQuery(hash) {
+  const value = (hash || "").replace(/^#/, "");
+  const qIndex = value.indexOf("?");
+  if (qIndex === -1) return {};
+  const search = value.slice(qIndex + 1);
+  const query = {};
+  new URLSearchParams(search).forEach((v, k) => {
+    query[k] = v;
+  });
+  return query;
 }
 
 function matchRoute(pathname) {
@@ -56,17 +70,19 @@ export function createRouter(routeList, handlers = {}) {
 
   function current() {
     const pathname = normalizeHash(location.hash);
-    return matchRoute(pathname) || {
+    const query = parseQuery(location.hash);
+    const matched = matchRoute(pathname) || {
       route: routes.find((r) => r.id === "not-found") || routes[0],
       params: {},
     };
+    return { ...matched, query };
   }
 
   function handle() {
-    const { route, params } = current();
+    const { route, params, query } = current();
     document.title = `${route.title} · Career Tracker`;
-    onChange(route, params);
-    emit("route:changed", { route, params });
+    onChange(route, params, query);
+    emit("route:changed", { route, params, query });
   }
 
   window.addEventListener("hashchange", handle);

@@ -77,6 +77,8 @@ Suggested files under `tests/e2e/`:
 | `calendar.spec.js` | Event CRUD, views, validation, follow-up sync, dashboard overdue (Phase 6) |
 | `analytics.spec.js` | Empty state, KPIs/charts from seeded data, filters, dashboard sync, no contact PII (Phase 7) |
 | `settings-import-export.spec.js` | Theme persist, demo load/clear, JSON backup merge, CSV export/template, destructive confirm (Phase 8) |
+| `smoke.spec.js` | All modules load; global search → applications query (Phase 9) |
+| `a11y-security.spec.js` | Landmarks, modal Escape, labels, theme keyboard, no javascript: href, mobile drawer (Phase 9) |
 | `a11y-smoke.spec.js` | Critical paths have labels; optional axe injection |
 
 Unit coverage:

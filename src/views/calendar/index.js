@@ -34,6 +34,7 @@ import { downloadEventIcs } from "../../lib/ics.js";
 import { on } from "../../app/events.js";
 import { getPreferences } from "../../app/preferencesStore.js";
 import { weekStartNumber } from "../../domain/preferences.js";
+import { safeExternalHref } from "../../lib/safeUrl.js";
 
 function weekdayLabels(weekStartsOn) {
   const monFirst = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -156,9 +157,13 @@ function openEventDetail({ adapter, event, onChanged }) {
     }),
     event.location
       ? el("p", { className: "u-text-sm" }, [
-          /^https?:\/\//i.test(event.location)
+          safeExternalHref(event.location)
             ? el("a", {
-                attrs: { href: event.location, target: "_blank", rel: "noopener noreferrer" },
+                attrs: {
+                  href: safeExternalHref(event.location),
+                  target: "_blank",
+                  rel: "noopener noreferrer",
+                },
                 text: event.location,
               })
             : el("span", { text: event.location }),
@@ -249,7 +254,7 @@ function openEventDetail({ adapter, event, onChanged }) {
 }
 
 export async function renderCalendar(ctx) {
-  const { outlet, adapter, navigate } = ctx;
+  const { outlet, adapter, navigate: _navigate } = ctx;
   clear(outlet);
 
   const repo = createEventsRepo(adapter);

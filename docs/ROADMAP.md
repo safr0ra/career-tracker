@@ -155,13 +155,20 @@ Remaining import/export, demo data, and Pages polish move to Phase 8.
 
 ---
 
-## Phase 9 — Hardening & portfolio presentation (optional)
+## Phase 9 — QA, security, performance & CI ✅
 
-- Expanded Playwright across Firefox/WebKit
-- ADR folder for bundler/DnD decisions
-- Optional `gh-pages` workflow refinements
-- Public demo GIF/screenshots using **only** fictional data
-- Lighthouse accessibility/performance notes in README
+| ID | Milestone |
+|----|-----------|
+| M9.1 | Functional verification + defect fixes (URL XSS defense, search, pagination, debounce) |
+| M9.2 | QA documentation under `docs/qa/` (≥60 catalog cases; honest Not Run vs executed) |
+| M9.3 | Expanded unit + Playwright (smoke, a11y/security) |
+| M9.4 | GitHub Actions CI (lint, unit, Chromium e2e, failure artifacts) |
+| M9.5 | Security review + documented browser-only limitations |
+| M9.6 | Performance seeds (100/500/1000) + Lighthouse lab snapshot |
+
+**Exit criteria:** CI fails on red tests; security defects found this phase fixed or listed; execution report contains only measured numbers.
+
+Optional follow-ups (portfolio polish): Firefox/WebKit matrix in CI, physical iOS Safari pass, ADR folder, Pages workflow refinements.
 
 ---
 
@@ -188,8 +195,8 @@ Phase 1 Docs
                 → Phase 5 Companies + Contacts
                     → Phase 6 Calendar + Events + Follow-ups
                         → Phase 7 Analytics + Statistics
-                            → Phase 8 Import/Export + Demo + Deploy polish
-                                → Phase 9 Hardening (optional)
+                            → Phase 8 Import/Export + Demo + Settings
+                                → Phase 9 QA + Security + Performance + CI
                                     → Phase 10 Backend (optional)
 ```
 

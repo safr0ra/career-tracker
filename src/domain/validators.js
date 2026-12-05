@@ -325,7 +325,8 @@ export function validateCalendarEvent(data) {
   if (location.length > 500) {
     errors.push({ path: "location", code: "max", message: "Location must be 500 characters or fewer." });
   }
-  if (location && /^https?:\/\//i.test(location) && !isValidUrl(location)) {
+  // Any URL-like scheme must be http(s) — block javascript:, data:, etc.
+  if (location && /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(location) && !isValidUrl(location)) {
     errors.push({
       path: "location",
       code: "url",

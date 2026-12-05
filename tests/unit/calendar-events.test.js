@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createCalendarEvent, createApplication, createContact } from "../../src/domain/entities.js";
+import { createCalendarEvent, createApplication } from "../../src/domain/entities.js";
 import { validateCalendarEvent } from "../../src/domain/validators.js";
 import {
   eventsForDay,
