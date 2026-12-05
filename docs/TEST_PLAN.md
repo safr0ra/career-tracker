@@ -71,7 +71,9 @@ Suggested files under `tests/e2e/`:
 | Spec | Coverage |
 |------|----------|
 | `smoke.spec.js` | App loads; nav to each module; no console errors on empty state |
-| `applications.spec.js` | Create, edit, filter, delete |
+| `applications.spec.js` | Create, persist, search, edit, delete, validation (implemented in Phase 3) |
+
+Unit coverage (Phase 3): `tests/unit/domain.test.js` — entities, validators, selectors, duplicate.
 | `kanban.spec.js` | Move card between columns; keyboard move |
 | `companies-contacts.spec.js` | CRUD + link to application |
 | `calendar.spec.js` | Create interview; appears on day and dashboard |
