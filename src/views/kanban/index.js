@@ -183,11 +183,11 @@ function createCard(app, ctx) {
         icon("grip-vertical", { className: "icon icon--sm" }),
       ]),
       el("div", { className: "kanban-card__heading u-min-w-0" }, [
-        el("div", { className: "kanban-card__company u-truncate", text: companyDisplayName(app) }),
-        el("div", { className: "kanban-card__title u-truncate", text: app.title }),
+        el("div", { className: "kanban-card__company", text: companyDisplayName(app) }),
+        el("div", { className: "kanban-card__title", text: app.title }),
       ]),
-      actions,
     ]),
+    actions,
     el("div", { className: "kanban-card__meta" }, [
       el("div", { text: `Applied: ${formatDisplayDate(app.appliedAt)}` }),
       el("div", {

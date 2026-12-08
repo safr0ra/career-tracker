@@ -182,8 +182,9 @@ Optional follow-ups (portfolio polish): Firefox/WebKit matrix in CI, physical iO
 | M10.4 | Relative assets, `.nojekyll`, `404.html` hash SPA fallback |
 | M10.5 | README (demo link, screenshots from real build, guides), CHANGELOG, DEPLOYMENT.md |
 | M10.6 | Final automated verification (lint, unit, Playwright) before release tag |
+| M10.7 | Post-audit stabilization (AUD-001–009): 320px overflow, Kanban titles, Chart.js vendor, ESLint 10, multi-browser CI, QA matrix |
 
-**Exit criteria:** App marked v1.0.0; Pages workflow present and gated by tests; README/CHANGELOG complete with real screenshots; live demo claimed only after Pages verification.
+**Exit criteria:** App marked v1.0.0; Pages workflow present and gated by tests; README/CHANGELOG complete with real screenshots; live demo verified; annotated tag + GitHub Release published by maintainer when permissions allow.
 
 ---
 

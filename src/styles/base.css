@@ -25,7 +25,7 @@ body {
   color: var(--color-text);
   background: var(--color-bg);
   transition: background-color var(--transition-theme), color var(--transition-theme);
-  overflow-x: hidden;
+  /* Do not use overflow-x: hidden here — it masks layout bugs. Contain children instead. */
 }
 
 img,

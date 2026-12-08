@@ -427,15 +427,25 @@
 /* Table */
 
 .table-wrap {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
   min-width: 40rem;
+}
+
+@media (max-width: 359px) {
+  .table {
+    min-width: 28rem;
+  }
 }
 
 .table td[colspan] {
@@ -490,7 +500,7 @@
 
 .toolbar .search-field {
   flex: 1;
-  min-width: 12rem;
+  min-width: min(12rem, 100%);
   max-width: 24rem;
 }
 
@@ -639,19 +649,27 @@
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .kanban-card__title {
   font-size: var(--font-size-sm);
   font-weight: 650;
   margin-top: 0.1rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.35;
 }
 
 .kanban-card__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0;
-  flex-shrink: 0;
+  margin-top: var(--space-2);
+  justify-content: flex-end;
 }
 
 .kanban-card__actions .btn--sm {
@@ -700,6 +718,14 @@ body.is-kanban-dragging .kanban {
 .calendar {
   display: grid;
   gap: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.calendar > .panel,
+.calendar .panel__body {
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (min-width: 1024px) {
@@ -710,16 +736,23 @@ body.is-kanban-dragging .kanban {
 
 .calendar__nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin-bottom: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .calendar__month {
   font-family: var(--font-display);
-  font-size: var(--font-size-lg);
+  font-size: clamp(1rem, 4.2vw, var(--font-size-lg));
   font-weight: 650;
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .calendar__grid {
@@ -1057,6 +1090,19 @@ body.is-kanban-dragging .kanban {
   position: relative;
   height: 16rem;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.chart-frame canvas {
+  max-width: 100% !important;
+}
+
+.analytics-chart-panel,
+.analytics-charts,
+.analytics-kpis {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .analytics-alt summary {
@@ -1075,6 +1121,8 @@ body.is-kanban-dragging .kanban {
 
 .analytics-table-wrap {
   margin-top: var(--space-3);
+  max-width: 100%;
+  min-width: 0;
 }
 
 @media print {
@@ -1148,7 +1196,8 @@ body.is-kanban-dragging .kanban {
 
 .modal {
   position: relative;
-  width: min(100%, 28rem);
+  width: min(calc(100vw - 2rem), 28rem);
+  max-width: calc(100vw - 2rem);
   max-height: min(90dvh, 40rem);
   overflow: auto;
   background: var(--color-bg-elevated);
@@ -1156,11 +1205,24 @@ body.is-kanban-dragging .kanban {
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
   animation: modal-in var(--transition-modal);
+  box-sizing: border-box;
 }
 
 .modal--lg {
-  width: min(100%, 44rem);
+  width: min(calc(100vw - 2rem), 44rem);
+  max-width: calc(100vw - 2rem);
   max-height: min(92dvh, 52rem);
+}
+
+.app-form input[type="date"],
+.app-form input[type="datetime-local"],
+.app-form input[type="time"],
+.modal input[type="date"],
+.modal input[type="datetime-local"],
+.modal input[type="time"] {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .app-form {
@@ -1476,18 +1538,20 @@ body.is-kanban-dragging .kanban {
 .directory-grid {
   display: grid;
   gap: var(--space-4);
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 100%;
+  min-width: 0;
 }
 
 @media (min-width: 640px) {
   .directory-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1200px) {
   .directory-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -1497,6 +1561,11 @@ body.is-kanban-dragging .kanban {
   border: 1px solid var(--color-border-subtle);
   background: var(--color-bg-elevated);
   box-shadow: var(--shadow-sm);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .directory-card__top {
@@ -1505,16 +1574,22 @@ body.is-kanban-dragging .kanban {
   justify-content: space-between;
   gap: var(--space-2);
   margin-bottom: var(--space-1);
+  min-width: 0;
 }
 
 .directory-card__title {
   font-weight: 650;
   margin-bottom: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .directory-card__meta {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .contact-picker {

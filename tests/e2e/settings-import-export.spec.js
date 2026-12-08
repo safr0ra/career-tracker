@@ -6,10 +6,12 @@ import os from "node:os";
 test.describe("Settings import/export and demo mode", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/#/settings");
+    await page.waitForLoadState("domcontentloaded");
     await page.evaluate(() => localStorage.clear());
-    await page.reload();
+    await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForSelector("#sidebar-nav .nav-link");
     await page.goto("/#/settings");
+    await page.waitForSelector(".settings-stack");
   });
 
   test("theme preference persists", async ({ page }) => {
