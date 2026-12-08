@@ -3,7 +3,8 @@
 A responsive, privacy-first web application that helps students and job seekers manage job and internship applications, track recruitment progress, organize company contacts, schedule interviews, and analyze job search statistics — entirely in the browser.
 
 **Live Demo:** https://safr0ra.github.io/career-tracker/  
-*(URL is configured for GitHub Pages. Confirm the Pages workflow has succeeded and repository Pages is set to GitHub Actions before treating the demo as live.)*
+
+Verified on GitHub Pages (Actions deploy) after the v1.0.0 stabilization pass (December 2026). Data stays in your browser’s LocalStorage for that origin only.
 
 **Version:** 1.0.0  
 **Author:** Arina Safronova  
@@ -54,10 +55,10 @@ Wishlist → Applied → In Review → Interview → Offer · Rejected · Withdr
 | Markup / style | HTML5, CSS3 (custom properties, light & dark themes) |
 | Logic | Vanilla JavaScript (ES6+ modules) |
 | Persistence | Browser LocalStorage (schema migrations) |
-| Charts | Chart.js (pinned CDN) |
+| Charts | Chart.js 4.4.7 (vendored ESM bundle under `src/vendor/`, no CDN) |
 | Icons | Inline SVG (Lucide-style) |
 | Hosting target | GitHub Pages (static) |
-| Quality | ESLint, Node test runner, Playwright |
+| Quality | ESLint 10, Node test runner, Playwright (Chromium, Firefox, WebKit in CI) |
 
 No backend, accounts, or API keys are required.
 
@@ -146,18 +147,21 @@ Settings → **Demonstration mode** loads fictional applications, companies, con
 ```bash
 npm run lint          # ESLint
 npm test              # Unit tests (node:test)
-npm run test:e2e      # Playwright Chromium (install: npx playwright install chromium)
+npm run test:e2e      # Playwright (Chromium locally; all browsers when CI=1)
+npm run vendor:chart  # Rebuild Chart.js ESM bundle into src/vendor/
 ```
 
-Optional full browser matrix:
+Full browser matrix locally:
 
 ```bash
 PW_BROWSERS=all npx playwright install
 PW_BROWSERS=all npm run test:e2e
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, unit, and Chromium e2e on pull requests.  
-Pages deploy (`.github/workflows/pages.yml`) **gates** publish on the same checks.
+CI (`.github/workflows/ci.yml`) runs lint, unit, and Playwright on **Chromium, Firefox, and WebKit**.  
+Pages deploy (`.github/workflows/pages.yml`) **gates** publish on lint, unit, and the same multi-browser e2e suite.
+
+Automated browsers are emulators/engines — **not** a substitute for physical iPhone Safari.
 
 Manual / QA docs: [docs/TEST_PLAN.md](docs/TEST_PLAN.md), [docs/qa/](docs/qa/TEST_STRATEGY.md).
 

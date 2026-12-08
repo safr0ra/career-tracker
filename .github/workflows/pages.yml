@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   test:
-    name: Gate — lint, unit, e2e
+    name: Gate — lint, unit, multi-browser e2e
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,8 +28,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: test -f src/vendor/chart.auto.js
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Playwright e2e (Chromium, Firefox, WebKit)
+        run: npm run test:e2e
         env:
           CI: true
 
@@ -44,9 +47,9 @@ jobs:
           mkdir -p _site
           cp index.html 404.html .nojekyll _site/
           cp -r public src _site/
-          # Do not publish tests, node_modules, docs, or agent artifacts
           test -f _site/index.html
           test -f _site/src/main.js
+          test -f _site/src/vendor/chart.auto.js
           test -f _site/public/favicon.svg
           test ! -e _site/node_modules
           test ! -e _site/tests

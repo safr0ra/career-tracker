@@ -1,4 +1,4 @@
-/** Lazy-load Chart.js ESM build from CDN (pinned) and register controllers/scales. */
+/** Lazy-load Chart.js from the locally vendored ESM bundle (no CDN). */
 
 let chartPromise = null;
 
@@ -7,7 +7,7 @@ export async function loadChartJs() {
     return window.Chart;
   }
   if (!chartPromise) {
-    chartPromise = import("https://cdn.jsdelivr.net/npm/chart.js@4.4.7/+esm")
+    chartPromise = import("../vendor/chart.auto.js")
       .then((mod) => {
         const Chart = mod.Chart || mod.default;
         if (mod.registerables) {

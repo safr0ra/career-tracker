@@ -133,4 +133,20 @@ Re-run on `cursor/phase-10-v1-release-pages-6693` after version/metadata/Pages w
 | Local Pages sim (`python3 -m http.server` root with `/career-tracker/` tree) | Trailing-slash and `index.html` URLs: assets resolve under `/career-tracker/src/…`; no asset 404s |
 | Hash navigation + reload on `#/analytics` under `/career-tracker/` | Passed |
 | Local root `http://127.0.0.1:4173/` after `<base>` bootstrap | Passed (`/src/main.js`, no asset 404s) |
-| Production deploy to github.io | **Not Run** (requires merge + repository Pages settings) |
+| Production deploy to github.io | Later verified live (HTTP 200); see §9 |
+
+---
+
+## 9. v1.0.0 stabilization (8 Dec 2026, Europe/Tallinn)
+
+Branch: `cursor/stabilization-release-v1-6693`
+
+| Command / check | Result |
+|-----------------|--------|
+| `npm run lint` (ESLint 10) | Passed |
+| `npm test` | Passed |
+| `CI=true npm run test:e2e` | **134 passed** across Chromium + Firefox + WebKit (includes new `responsive.spec.js`); 1 WebKit settings test flaked once then passed on retry |
+| `npm audit` / `npm audit --omit=dev` | **0 vulnerabilities** |
+| Page overflow after AUD-002–004 fixes (demo data, widths 320–1440) | **No page-level overflow** (`scrollWidth ≤ clientWidth + 1`) |
+| Chart.js | Vendored `src/vendor/chart.auto.js` (no CDN) |
+| Catalog matrix | See `TEST_EXECUTION_MATRIX_v1.md` — physical iOS / full AT still **Not Run** |

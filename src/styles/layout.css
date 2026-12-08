@@ -186,8 +186,10 @@
   flex: 1;
   padding: var(--space-4);
   width: 100%;
-  max-width: 90rem;
+  max-width: min(90rem, 100%);
   margin-inline: auto;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .page-header {
@@ -237,6 +239,8 @@
 
 .view-outlet {
   animation: view-enter var(--transition-modal);
+  min-width: 0;
+  max-width: 100%;
 }
 
 @keyframes view-enter {
