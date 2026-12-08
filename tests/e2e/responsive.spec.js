@@ -108,10 +108,18 @@ test.describe("Responsive — no page-level overflow", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/#/dashboard");
     await page.locator("#menu-toggle").click();
-    await expect(page.locator("#sidebar")).toBeVisible();
-    await page.locator("#sidebar-overlay").click({ force: true }).catch(async () => {
+    await expect(page.locator("#sidebar")).toHaveClass(/is-open/);
+    const overlay = page.locator("#sidebar-overlay");
+    const box = await overlay.boundingBox();
+    if (box) {
+      await overlay.click({
+        position: { x: Math.max(box.width - 12, box.width * 0.85), y: box.height / 2 },
+      });
+    } else {
       await page.locator("#menu-toggle").click();
-    });
+    }
+    await expect(page.locator("#sidebar")).not.toHaveClass(/is-open/);
+
 
     await page.goto("/#/kanban");
     await page.waitForSelector(".kanban");
