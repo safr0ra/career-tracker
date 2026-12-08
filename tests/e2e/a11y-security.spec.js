@@ -98,7 +98,15 @@ test.describe("Accessibility and security smoke", () => {
     await expect(toggle).toBeVisible();
     await toggle.click();
     await expect(page.locator("#sidebar")).toHaveClass(/is-open/);
-    await page.locator("#sidebar-overlay").click();
+    // Click the exposed strip of the overlay to the right of the drawer.
+    // A center click lands under the open sidebar (~16rem) and times out on WebKit.
+    const overlay = page.locator("#sidebar-overlay");
+    const box = await overlay.boundingBox();
+    expect(box).toBeTruthy();
+    await overlay.click({
+      position: { x: Math.max(box.width - 12, box.width * 0.85), y: box.height / 2 },
+    });
     await expect(page.locator("#sidebar")).not.toHaveClass(/is-open/);
   });
 });
+
